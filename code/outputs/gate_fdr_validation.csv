@@ -1,0 +1,21 @@
+debit_judge,truth_judge,tau,method,n_truly_above,clean_FDR,FDR_lo,FDR_hi,mean_admitted,missed_good
+Qwen,Llama,0.4,naive e-BH,7,0.0,0.0,0.0,6.47,0.075
+Qwen,Llama,0.4,RankCert e-BH,7,0.0,0.0,0.0,4.55,0.35
+Qwen,Llama,0.45,naive e-BH,6,0.001,0.0,0.0,5.12,0.147
+Qwen,Llama,0.45,RankCert e-BH,6,0.0,0.0,0.0,3.11,0.482
+Qwen,Llama,0.5,naive e-BH,5,0.0,0.0,0.0,4.24,0.153
+Qwen,Llama,0.5,RankCert e-BH,5,0.0,0.0,0.0,2.62,0.476
+Qwen,Llama,0.55,naive e-BH,3,0.249,0.25,0.333,3.87,0.031
+Qwen,Llama,0.55,RankCert e-BH,3,0.0,0.0,0.0,1.49,0.503
+Qwen,Llama,0.6,naive e-BH,3,0.123,0.0,0.333,3.0,0.15
+Qwen,Llama,0.6,RankCert e-BH,3,0.0,0.0,0.0,0.33,0.89
+Llama,Qwen,0.4,naive e-BH,7,0.0,0.0,0.0,6.5,0.071
+Llama,Qwen,0.4,RankCert e-BH,7,0.0,0.0,0.0,3.57,0.489
+Llama,Qwen,0.45,naive e-BH,7,0.0,0.0,0.0,5.15,0.265
+Llama,Qwen,0.45,RankCert e-BH,7,0.0,0.0,0.0,2.92,0.583
+Llama,Qwen,0.5,naive e-BH,5,0.001,0.0,0.0,4.28,0.146
+Llama,Qwen,0.5,RankCert e-BH,5,0.0,0.0,0.0,2.55,0.49
+Llama,Qwen,0.55,naive e-BH,4,0.0,0.0,0.0,3.88,0.03
+Llama,Qwen,0.55,RankCert e-BH,4,0.0,0.0,0.0,0.67,0.832
+Llama,Qwen,0.6,naive e-BH,3,0.154,0.0,0.333,3.09,0.155
+Llama,Qwen,0.6,RankCert e-BH,3,0.0,0.0,0.0,0.0,1.0

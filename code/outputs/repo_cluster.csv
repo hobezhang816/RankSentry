@@ -1,0 +1,5 @@
+benchmark,bootstrap,n_units,mean_rank_width,top1_rankset,adj_cert_frac
+verified,iid (per-instance),500,16.0,"[1,6]",0.0117
+verified,repo-block (cluster),12,20.0,"[1,8]",0.0117
+lite,iid (per-instance),300,13.3,"[1,4]",0.0125
+lite,repo-block (cluster),12,15.3,"[1,4]",0.0125

@@ -1,0 +1,4 @@
+tau,n_audited_agents,admit_A1_discharged_permodel,admit_A1_discharged_bonferroni,admit_A1_discharged_cluster,reject_belowbar
+0.5,20,17,3,0,0
+0.6,20,1,0,0,0
+0.7,20,0,0,0,0

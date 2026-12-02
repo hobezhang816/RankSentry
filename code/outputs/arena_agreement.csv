@@ -1,0 +1,2 @@
+n_cells,cell_agreement,cohens_kappa,qwen_detected_fp,llama_detected_fp,qwen_detected_fn,llama_detected_fn,per_model_fp_spearman
+1120,0.842,0.656,0.461,0.412,0.141,0.155,0.665

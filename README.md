@@ -1,0 +1,129 @@
+# RankCert
+
+**Certifying Close Comparisons in AI Leaderboards with FDR-Controlled Deployment Decisions**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Python](https://img.shields.io/badge/python-%E2%89%A53.10-blue)
+
+RankCert is a distribution-free framework that certifies the credibility of
+leaderboard comparisons. It takes an observed leaderboard, a weak-oracle audit, and a
+contamination budget, and propagates them into
+
+- simultaneous **clean-performance intervals**,
+- a **certified partial order** with rank confidence sets, and
+- **FDR-controlled deployment gates** (admit / no-go).
+
+Abstention is a valid output: when the data cannot support a fine ordering, RankCert
+returns no certificate; when a system can be certified *below* a deployment bar, it
+returns an assumption-light **no-go**.
+
+<p align="center"><img src="code/figures/pipeline.png" width="95%"></p>
+
+## Repository structure
+
+```
+.
+├── code/                 Python package, experiment scripts, tests and result CSVs
+│   ├── src/rankcert/     the RankCert library (audit, contamination, certify, sim, baselines)
+│   ├── scripts/          experiment drivers behind the paper's tables and figures
+│   ├── tests/            pytest suite
+│   ├── outputs/          result CSVs reported in the paper
+│   ├── human_audit/      human audit sheets and labels
+│   ├── figures/          figures used in the READMEs
+│   ├── pyproject.toml
+│   ├── LICENSE           copy of the MIT license, shipped with the package
+│   └── README.md         detailed code documentation
+├── CITATION.cff
+├── LICENSE
+└── README.md
+```
+
+## Quick start
+
+```bash
+git clone https://github.com/hobezhang816/Rankcert.git rankcert
+cd rankcert
+pip install -e "code[dev]"
+cd code
+python -m pytest
+```
+
+A minimal end-to-end example on a synthetic leaderboard:
+
+```python
+import numpy as np
+from rankcert.data.schema import LeaderboardData
+from rankcert.pipeline import run_rankcert
+from rankcert.certify.selection import certified_gate, certified_reject_gate
+
+rng = np.random.default_rng(0)
+M, n = 6, 500
+true_rate = np.array([0.80, 0.70, 0.62, 0.60, 0.45, 0.30])[:, None]
+Y = (rng.random((M, n)) < true_rate).astype(int)            # (models x instances) pass matrix
+lb = LeaderboardData(models=[f"model_{k}" for k in range(M)],
+                     instance_ids=[f"task_{i}" for i in range(n)], Y=Y)
+
+u_upper = np.full((M, n), 0.05)   # false-positive upper bound u+ from the audit
+u_lower = np.full((M, n), 0.02)   # false-positive lower bound u- (e.g. detected FPs)
+
+res  = run_rankcert(lb, u=u_upper, u_lower=u_lower, alpha=0.05)
+print(res.cert.table)                                                  # intervals + rank sets
+gate = certified_gate(lb, tau=0.5, u=u_upper, alpha=0.10)              # ADMIT (needs A1)
+nogo = certified_reject_gate(lb, tau=0.5, u_lower=u_lower, alpha=0.10) # NO-GO (A1-free)
+print("admit:", gate.selected_models(), "| no-go:", nogo.selected_models())
+```
+
+## Reproducing the paper
+
+The statistical core is CPU-only. All result tables reported in the paper are committed
+as CSVs in `code/outputs/`.
+
+- **Simulations** re-run on a CPU with no external data.
+- **SWE-bench experiments** re-run on a CPU: `python scripts/fetch_data.py` (run inside
+  `code/`) downloads the public SWE-bench outcomes and the SWE-ABS audit (a few MB), and
+  the human audit labels are in `code/human_audit/`. The upstream
+  `swe-bench/experiments` repository keeps changing; pin it with `RANKCERT_EXP_REV=<commit>`
+  to get the paper's boards.
+- **Cross-benchmark boards** (IFEval, Arena-Hard, AIME, GPQA, LiveCodeBench): the model
+  generations, judge labels and model rosters are not bundled. The pipelines are provided
+  as GPU scripts (Linux + CUDA, `pip install -e "code[gpu]"`) and need a roster of
+  open-weights models to be supplied.
+
+See [`code/README.md`](code/README.md) for every experiment driver and the exact inputs
+each one needs.
+
+## Main findings
+
+- **Coarse structure is certified; close ranks are not.** On SWE-bench Verified,
+  RankCert certifies 57.2% of all pairwise dominance relations, but 0% of
+  leaderboard-adjacent pairs, and no agent is certifiable as #1.
+- **The deployment gate decides even where ranks tie.** The A1-free no-go places
+  39 / 72 / 127 of 172 agents provably below the 50 / 60 / 70% clean bars.
+- **Calibrated against a known clean target.** In a real-structured semi-simulation the
+  naive gate's clean-FDR is 0.39–0.77 against a 0.10 target; RankCert holds it at 0.00
+  while remaining non-vacuous.
+- The pattern generalizes across eight boards (SWE-bench, IFEval, Arena-Hard,
+  LiveCodeBench, AIME, GPQA, …) and five oracle types.
+
+<p align="center"><img src="code/figures/fig_rankwidth_hist.png" width="60%"></p>
+
+## Citation
+
+If you find RankCert useful, please cite:
+
+```bibtex
+@inproceedings{rankcert2027,
+  title     = {RankCert: Certifying Close Comparisons in AI Leaderboards with
+               FDR-Controlled Deployment Decisions},
+  author    = {Yao, Zhengtao and Zhang, Hongbo and Song, Liuyang and Yao, Haoyang and
+               Fu, Rong and Sun, Jingyu and Wei, Chenhao and Jiang, Lingyu and
+               Yang, Guang and Wang, Siheng},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}
+```
+
+## License
+
+The RankCert code is released under the [MIT License](LICENSE). `code/human_audit/` contains excerpts of public benchmark data
+(SWE-bench issues and patches, IFEval prompts) that remain under their original licenses.

@@ -1,0 +1,9 @@
+scope,layer,edge_density,adj_cert_frac,top1_rankset,mean_rank_width
+Verified full (M=172),naive bootstrap (marginal),,0.012,"[1,6]",17.1
+Verified full (M=172),+ finite-sample simultaneous (c=0),0.31,0.0,"[1,100]",119.0
+Verified full (M=172),+ contamination c=0.05,0.18,0.0,"[1,124]",141.2
+Verified full (M=172),+ contamination c=0.10,0.137,0.0,"[1,140]",148.7
+SWE-ABS tier (M=29),finite-sample simultaneous (c=0),0.0,0.0,"[1,29]",29.0
+SWE-ABS tier (M=29),+ SWE-ABS detected-FP debit,0.0,0.0,"[1,29]",29.0
+SWE-ABS tier (M=29),+ debit + contamination c=0.05,0.0,0.0,"[1,29]",29.0
+SWE-ABS tier (M=29),+ debit + contamination c=0.10,0.0,0.0,"[1,29]",29.0

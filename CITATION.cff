@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use RankCert, please cite the paper below."
+title: "RankCert"
+type: software
+license: MIT
+repository-code: "https://github.com/hobezhang816/Rankcert"
+authors:
+  - {given-names: Zhengtao, family-names: Yao}
+  - {given-names: Hongbo, family-names: Zhang}
+  - {given-names: Liuyang, family-names: Song}
+  - {given-names: Haoyang, family-names: Yao}
+  - {given-names: Rong, family-names: Fu}
+  - {given-names: Jingyu, family-names: Sun}
+  - {given-names: Chenhao, family-names: Wei}
+  - {given-names: Lingyu, family-names: Jiang}
+  - {given-names: Guang, family-names: Yang}
+  - {given-names: Siheng, family-names: Wang}
+preferred-citation:
+  type: conference-paper
+  title: "RankCert: Certifying Close Comparisons in AI Leaderboards with FDR-Controlled Deployment Decisions"
+  collection-title: "Proceedings of the AAAI Conference on Artificial Intelligence"
+  year: 2027
+  authors:
+    - {given-names: Zhengtao, family-names: Yao}
+    - {given-names: Hongbo, family-names: Zhang}
+    - {given-names: Liuyang, family-names: Song}
+    - {given-names: Haoyang, family-names: Yao}
+    - {given-names: Rong, family-names: Fu}
+    - {given-names: Jingyu, family-names: Sun}
+    - {given-names: Chenhao, family-names: Wei}
+    - {given-names: Lingyu, family-names: Jiang}
+    - {given-names: Guang, family-names: Yang}
+    - {given-names: Siheng, family-names: Wang}

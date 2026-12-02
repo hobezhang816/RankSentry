@@ -1,0 +1,2 @@
+selection_rule,n_candidates,A_higher_raw,B_lower_raw,raw_A,raw_B,raw_gap,sweabs_fp_A,sweabs_fp_B,debiased_A,debiased_B,rev_margin,point_reversal,rankcert_certified,L_B,U_A
+"argmax(debiased_B-debiased_A), tie-break argmin(raw_A-raw_B)",29,20250612_trae,20251103_sonar-foundation-agent_claude-sonnet-4-5,0.752,0.748,0.004,0.229,0.144,0.58,0.64,0.06,True,False,0.512,0.864

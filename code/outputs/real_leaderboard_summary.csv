@@ -1,0 +1,3 @@
+benchmark,M,n,boot_width,rankcert_width,top1_rankset,adj_cert_frac,edge_density
+SWE-bench Verified,172,500,17.1,119.0,"[1,100]",0.0,0.31
+SWE-bench Lite,81,300,14.5,76.4,"[1,66]",0.0,0.057

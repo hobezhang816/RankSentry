@@ -1,0 +1,5 @@
+spec,stale_coef,ci_lo,ci_hi,p_value,n_obs
+two-way FE real (buffer=90d),0.0465,0.011,0.0821,0.0103,4444
+placebo (shuffled cutoffs),-0.0032,,,,4444
+two-way FE real (buffer=0d),0.0277,-0.0038,0.0593,0.0849,4880
+two-way FE real (buffer=180d),0.0487,0.0053,0.0921,0.028,3872

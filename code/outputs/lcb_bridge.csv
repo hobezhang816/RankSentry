@@ -1,0 +1,6 @@
+debit,edge_density,mean_rank_width
+no debit,0.036,7.8
+global-FE debit (+4.6pp all),0.0,8.0
+per-model point gap,0.036,7.8
+per-model upper-CI c^+ (board),0.0,8.0
+real c^+ on shuffled cutoffs (placebo),0.036,7.8

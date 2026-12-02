@@ -1,0 +1,2 @@
+n_labelled,n_fp,fp_rate,n_agents_audited,n_agents_nopatch,reviewer_agreement,reviewer_kappa,uplus_median_permodel,uplus_median_bonferroni
+800,98,0.1225,20,9,0.8888,0.4752,0.229,0.317

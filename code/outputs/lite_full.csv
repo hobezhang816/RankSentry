@@ -1,0 +1,7 @@
+layer,edge_density,adj_cert_frac,top1_rankset,mean_rank_width
+naive bootstrap (marginal),,0.0125,"[1,4]",14.5
+finite-sample simultaneous (c=0),0.057,0.0,"[1,66]",76.4
++ contamination c=0.05 (sensitivity),0.017,0.0,"[1,77]",79.6
++ contamination c=0.10 (sensitivity),0.006,0.0,"[1,78]",80.5
++ contamination c=0.20 (sensitivity),0.001,0.0,"[1,79]",80.9
+"tightest valid (eB+maxT, c=0)",0.341,0.0,"[1,22]",53.7

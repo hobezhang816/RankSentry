@@ -1,0 +1,2 @@
+agreement,cohen_kappa,fp_spearman,qwen_median_fp,llama_median_fp,llama_edge_density
+0.938,0.563,0.5,0.05,0.067,0.107

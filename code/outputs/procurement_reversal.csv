@@ -1,0 +1,8 @@
+A_raw_higher,B_next,raw_gap,debiased_gap,debit_narrows,point_reversal
+Qwen2.5-32B-Instruct,Qwen2.5-14B-Instruct,0.018,0.03,False,False
+Qwen2.5-14B-Instruct,Meta-Llama-3.1-8B-Instruct,0.043,0.053,False,False
+Meta-Llama-3.1-8B-Instruct,Qwen2.5-7B-Instruct,0.017,0.072,False,False
+Qwen2.5-7B-Instruct,Mistral-Nemo-Instruct-2407,0.122,0.059,True,False
+Mistral-Nemo-Instruct-2407,Phi-3.5-mini-instruct,0.055,0.078,False,False
+Phi-3.5-mini-instruct,Mistral-7B-Instruct-v0.3,0.035,0.0,True,False
+Mistral-7B-Instruct-v0.3,Qwen3-8B,0.1,0.103,False,False

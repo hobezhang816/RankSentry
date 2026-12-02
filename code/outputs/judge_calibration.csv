@@ -1,0 +1,2 @@
+n_overlap,frac_judge_ge_expert,frac_ci_lo,frac_ci_hi,mean_signed_gap,gap_ci_lo,gap_ci_hi,spearman_rho,spearman_p,judge_median_fp,expert_median_fp
+20,0.85,0.7,1.0,0.097,0.059,0.136,0.165,0.487,0.275,0.184

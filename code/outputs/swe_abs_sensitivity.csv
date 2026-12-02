@@ -1,0 +1,6 @@
+setting,scale,gate_tau_0.50,gate_tau_0.60,gate_tau_0.70,edge_density
+"naive (raw, no debit)",0.0,29,29,4,0.0
+RankCert debit x1,1.0,26,1,0,0.0
+RankCert debit x1.25,1.25,16,0,0,0.0
+RankCert debit x1.5,1.5,7,0,0,0.0
+RankCert debit x2,2.0,1,0,0,0.0

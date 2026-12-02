@@ -1,0 +1,2 @@
+benchmark,M,n,boot_rank_width,rankcert_rank_width,rankcert_top1_set,adj_cert_frac,edge_density
+Arena-Hard,35,499,6.6,27.2,"[1,2]",0.0,0.23

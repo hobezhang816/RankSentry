@@ -1,0 +1,19 @@
+regime,alpha,method,clean_FDR,power,mean_selected
+clean,0.05,naive_raw,0.0,0.841,5.0
+clean,0.05,rankcert,0.0,0.606,3.6
+adversarial,0.05,naive_raw,0.486,0.978,11.4
+adversarial,0.05,rankcert,0.0,0.451,2.7
+adversarial + shared-dep,0.05,naive_raw,0.484,0.977,11.4
+adversarial + shared-dep,0.05,rankcert,0.0,0.44,2.6
+clean,0.1,naive_raw,0.0,0.848,5.1
+clean,0.1,rankcert,0.0,0.634,3.8
+adversarial,0.1,naive_raw,0.487,0.98,11.5
+adversarial,0.1,rankcert,0.0,0.49,2.9
+adversarial + shared-dep,0.1,naive_raw,0.485,0.978,11.4
+adversarial + shared-dep,0.1,rankcert,0.0,0.487,2.9
+clean,0.2,naive_raw,0.0,0.858,5.1
+clean,0.2,rankcert,0.0,0.663,4.0
+adversarial,0.2,naive_raw,0.488,0.982,11.5
+adversarial,0.2,rankcert,0.0,0.538,3.2
+adversarial + shared-dep,0.2,naive_raw,0.486,0.981,11.5
+adversarial + shared-dep,0.2,rankcert,0.0,0.524,3.1

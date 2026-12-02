@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Downloaded data caches (see code/scripts/fetch_data.py)
+code/rankcert/data_store/
+data_store/
+
+# Paper source is kept locally, not published in this repository
+paper/
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.toc
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Scratch output of the GPU launch scripts
+code/.rc_scratch/

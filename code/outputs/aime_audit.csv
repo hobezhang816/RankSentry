@@ -1,0 +1,10 @@
+model,n_audited,detected_fp_k,detected_fp,u_plus_cp
+Mistral-7B-Instruct-v0.2,3,3,1.0,1.0
+Mistral-7B-Instruct-v0.3,4,3,0.75,0.9986082081794839
+Qwen1.5-7B-Chat,10,7,0.7,0.9615730528552233
+Qwen2.5-14B-Instruct,40,3,0.075,0.24562513665049784
+Qwen2.5-32B-Instruct,40,0,0.0,0.1217499415402131
+Qwen2.5-7B-Instruct,40,1,0.025,0.16900062939962943
+Qwen2.5-Math-7B-Instruct,40,0,0.0,0.1217499415402131
+Yi-1.5-9B-Chat,40,4,0.1,0.2797921078390817
+internlm2_5-7b-chat,40,3,0.075,0.24562513665049784

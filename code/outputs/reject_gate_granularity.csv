@@ -1,0 +1,9 @@
+scope,granularity,n_clusters,reject_tau_0.50,reject_tau_0.60,reject_tau_0.70
+29 audited tier,whole-repo,12,0,0,0
+29 audited tier,repo x module,85,0,0,9
+29 audited tier,repo x file,302,0,0,20
+29 audited tier,iid (no cluster),500,0,0,20
+full board (172),whole-repo,12,6,13,49
+full board (172),repo x module,85,21,40,86
+full board (172),repo x file,302,31,64,123
+full board (172),iid (no cluster),500,39,72,127

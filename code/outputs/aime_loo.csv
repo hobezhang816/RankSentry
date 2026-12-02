@@ -1,0 +1,10 @@
+dropped,stale_coef,p_value
+Mistral-7B-Instruct-v0.2,-0.1546,0.0
+Mistral-7B-Instruct-v0.3,-0.1551,0.0
+Qwen1.5-7B-Chat,-0.1584,0.0
+Qwen2.5-14B-Instruct,-0.1343,0.0001
+Qwen2.5-32B-Instruct,-0.1379,0.0
+Qwen2.5-7B-Instruct,-0.1703,0.0
+Qwen2.5-Math-7B-Instruct,-0.1425,0.0
+Yi-1.5-9B-Chat,-0.1772,0.0
+internlm2_5-7b-chat,-0.1741,0.0
