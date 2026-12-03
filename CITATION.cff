@@ -4,6 +4,10 @@ title: "RankCert"
 type: software
 license: MIT
 repository-code: "https://github.com/hobezhang816/Rankcert"
+identifiers:
+  - type: other
+    value: "arXiv:2612.04061"
+    description: "arXiv preprint"
 authors:
   - {given-names: Zhengtao, family-names: Yao}
   - {given-names: Hongbo, family-names: Zhang}
@@ -20,6 +24,7 @@ preferred-citation:
   title: "RankCert: Certifying Close Comparisons in AI Leaderboards with FDR-Controlled Deployment Decisions"
   collection-title: "Proceedings of the AAAI Conference on Artificial Intelligence"
   year: 2027
+  url: "https://arxiv.org/abs/2612.04061"
   authors:
     - {given-names: Zhengtao, family-names: Yao}
     - {given-names: Hongbo, family-names: Zhang}

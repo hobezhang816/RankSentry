@@ -38,6 +38,7 @@ dependencies = [
 Homepage = "https://github.com/hobezhang816/Rankcert"
 Repository = "https://github.com/hobezhang816/Rankcert"
 Issues = "https://github.com/hobezhang816/Rankcert/issues"
+Paper = "https://arxiv.org/abs/2612.04061"
 
 [project.optional-dependencies]
 data = ["datasets>=3.0", "huggingface_hub>=0.25", "requests>=2.31", "GitPython>=3.1", "datasketch>=1.6"]

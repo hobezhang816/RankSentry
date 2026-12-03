@@ -1,17 +1,41 @@
+<div align="center">
+
 # RankCert
 
-**Certifying Close Comparisons in AI Leaderboards with FDR-Controlled Deployment Decisions**
+### Certifying Close Comparisons in AI Leaderboards with FDR-Controlled Deployment Decisions
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-![Python](https://img.shields.io/badge/python-%E2%89%A53.10-blue)
+[![AAAI-27](https://img.shields.io/badge/AAAI-2027-1565C0.svg)](https://aaai.org/conference/aaai/aaai-27/)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.04061-b31b1b.svg)](https://arxiv.org/abs/2612.04061)
+[![PDF](https://img.shields.io/badge/Paper-PDF-red.svg)](https://arxiv.org/pdf/2612.04061)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+![Python](https://img.shields.io/badge/python-%E2%89%A53.10-blue.svg)
+
+Zhengtao Yao, Hongbo Zhang, Liuyang Song, Haoyang Yao, Rong Fu,
+Jingyu Sun, Chenhao Wei, Lingyu Jiang, Guang Yang, Siheng Wang
+
+University of Southern California
+
+[**Paper**](https://arxiv.org/abs/2612.04061) · [**Quick start**](#quick-start) · [**Reproducing the paper**](#reproducing-the-paper) · [**Citation**](#citation)
+
+</div>
+
+---
+
+## News
+
+- **2026-12** — RankCert is accepted at **AAAI-27**. The paper is on [arXiv](https://arxiv.org/abs/2612.04061) and the code is released.
+
+## Overview
+
+> When two systems score closely on a leaderboard, is the difference real?
 
 RankCert is a distribution-free framework that certifies the credibility of
 leaderboard comparisons. It takes an observed leaderboard, a weak-oracle audit, and a
 contamination budget, and propagates them into
 
-- simultaneous **clean-performance intervals**,
-- a **certified partial order** with rank confidence sets, and
-- **FDR-controlled deployment gates** (admit / no-go).
+- 📏 simultaneous **clean-performance intervals**,
+- 🪜 a **certified partial order** with rank confidence sets, and
+- 🚦 **FDR-controlled deployment gates** (admit / no-go).
 
 Abstention is a valid output: when the data cannot support a fine ordering, RankCert
 returns no certificate; when a system can be certified *below* a deployment bar, it
@@ -94,18 +118,17 @@ each one needs.
 
 ## Main findings
 
-- **Coarse structure is certified; close ranks are not.** On SWE-bench Verified,
-  RankCert certifies 57.2% of all pairwise dominance relations, but 0% of
-  leaderboard-adjacent pairs, and no agent is certifiable as #1.
-- **The deployment gate decides even where ranks tie.** The A1-free no-go places
-  39 / 72 / 127 of 172 agents provably below the 50 / 60 / 70% clean bars.
-- **Calibrated against a known clean target.** In a real-structured semi-simulation the
-  naive gate's clean-FDR is 0.39–0.77 against a 0.10 target; RankCert holds it at 0.00
-  while remaining non-vacuous.
-- The pattern generalizes across eight boards (SWE-bench, IFEval, Arena-Hard,
-  LiveCodeBench, AIME, GPQA, …) and five oracle types.
+| Finding | Evidence (SWE-bench Verified unless noted) |
+| --- | --- |
+| **Coarse structure is certified; close ranks are not.** | 57.2% of all pairwise dominance relations certified, but **0%** of leaderboard-adjacent pairs; no agent certifiable as #1. |
+| **The deployment gate decides even where ranks tie.** | The A1-free no-go places **39 / 72 / 127** of 172 agents provably below the 50 / 60 / 70% clean bars. |
+| **Calibrated against a known clean target.** | Naive gate clean-FDR is 0.39–0.77 against a 0.10 target; RankCert holds it at **0.00** while remaining non-vacuous. |
+| **It generalizes.** | Same pattern across eight boards (SWE-bench, IFEval, Arena-Hard, LiveCodeBench, AIME, GPQA, …) and five oracle types. |
 
-<p align="center"><img src="code/figures/fig_rankwidth_hist.png" width="60%"></p>
+<p align="center">
+  <img src="code/figures/fig_rankwidth_hist.png" width="48%">
+  <img src="code/figures/fig_gate_sweep.png" width="48%">
+</p>
 
 ## Citation
 
@@ -119,11 +142,13 @@ If you find RankCert useful, please cite:
                Fu, Rong and Sun, Jingyu and Wei, Chenhao and Jiang, Lingyu and
                Yang, Guang and Wang, Siheng},
   booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
-  year      = {2027}
+  year      = {2027},
+  eprint    = {2612.04061},
+  archivePrefix = {arXiv}
 }
 ```
 
 ## License
 
-The RankCert code is released under the [MIT License](LICENSE). `code/human_audit/` contains excerpts of public benchmark data
-(SWE-bench issues and patches, IFEval prompts) that remain under their original licenses.
+The RankCert code is released under the [MIT License](LICENSE). `code/human_audit/`
+contains excerpts of public benchmark data (SWE-bench issues and patches, IFEval prompts) that remain under their original licenses.
