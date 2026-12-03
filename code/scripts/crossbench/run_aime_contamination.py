@@ -20,10 +20,11 @@ import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
 
+from rankcert.data.loaders import DATA_STORE
 from rankcert.data.schema import LeaderboardData
 from rankcert.pipeline import run_rankcert
 
-DS = Path("rankcert/data_store/reasoning")
+DS = DATA_STORE / "reasoning"
 GEN = DS / "gen"
 OUTDIR = "outputs"
 os.makedirs(OUTDIR, exist_ok=True)

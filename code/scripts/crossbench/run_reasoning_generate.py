@@ -1,24 +1,25 @@
-"""Generate + score one model on one reasoning board (AIME numeric, or MMLU-Pro MC).
+"""Generate and score one model on AIME, GPQA Diamond or MMLU-Pro.
 
 Usage:  CUDA_VISIBLE_DEVICES=k python scripts/crossbench/run_reasoning_generate.py <board> <model_name>
-  board in {aime, mmlupro}; model_name a key in reasoning/model_roster.json.
+  board in {aime, gpqa, mmlupro}; model_name a key in reasoning/model_roster.json.
 
 Chain-of-thought generation; keeps the full rationale (for the AIME reasoning-validity
 audit), the extracted answer, and correctness. Caches to reasoning/gen/<board>__<model>.parquet.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
-import sys
-from pathlib import Path
 
 import pandas as pd
 
+from rankcert.data.loaders import DATA_STORE
+
 os.environ.setdefault("HF_ENDPOINT", "https://huggingface.co")
 os.environ.setdefault("VLLM_USE_MODELSCOPE", "False")
-DS = Path("rankcert/data_store/reasoning")
+DS = DATA_STORE / "reasoning"
 GEN = DS / "gen"; GEN.mkdir(parents=True, exist_ok=True)
 LETTERS = "ABCDEFGHIJ"
 
@@ -48,11 +49,15 @@ def _mc_extract(text, n):
 
 
 def main():
-    board, name = sys.argv[1], sys.argv[2]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("board", choices=("aime", "gpqa", "mmlupro"))
+    parser.add_argument("model_name")
+    args = parser.parse_args()
+    board, name = args.board, args.model_name
     roster = {m["name"]: m for m in json.load(open(DS / "model_roster.json"))}
     spec = roster[name]
     from vllm import LLM, SamplingParams
-    llm = LLM(model=spec["repo"], tensor_parallel_size=spec.get("tp", 1),
+    llm = LLM(model=spec.get("local") or spec["repo"], tensor_parallel_size=spec.get("tp", 1),
               gpu_memory_utilization=0.68, max_model_len=4096, enforce_eager=True,
               trust_remote_code=True, download_dir=str(DS / "hfcache"))
     tok = llm.get_tokenizer()

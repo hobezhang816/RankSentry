@@ -1,5 +1,0 @@
-tau,naive_admitted,llm_u_admitted,human_u_admitted,human_subset_llm,llm_subset_naive
-0.3,8,7,6,True,True
-0.4,7,5,3,True,True
-0.5,4,3,0,True,True
-0.6,4,1,0,True,True

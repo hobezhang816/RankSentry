@@ -10,7 +10,6 @@ from __future__ import annotations
 import json
 import os
 import sys
-from pathlib import Path
 
 import pandas as pd
 from joblib import Parallel, delayed
@@ -18,7 +17,9 @@ from joblib import Parallel, delayed
 sys.path.insert(0, "scripts")
 from _lcb_exec import extract_code, passes
 
-DS = Path("rankcert/data_store/lcb")
+from rankcert.data.loaders import DATA_STORE
+
+DS = DATA_STORE / "lcb"
 OUTDIR = "outputs"
 os.makedirs(OUTDIR, exist_ok=True)
 N_JOBS = int(os.environ.get("RC_JOBS", "32"))

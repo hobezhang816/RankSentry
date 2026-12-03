@@ -18,11 +18,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from rankcert.data.loaders import DATA_STORE
 from rankcert.certify.selection import certified_gate
 from rankcert.data.schema import LeaderboardData
 from rankcert.pipeline import run_rankcert
 
-DS = Path("rankcert/data_store/ifeval")
+DS = DATA_STORE / "ifeval"
 SCORED = DS / "scored"
 OUTDIR = "outputs"
 os.makedirs(OUTDIR, exist_ok=True)

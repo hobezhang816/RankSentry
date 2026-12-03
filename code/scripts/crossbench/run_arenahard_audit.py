@@ -29,8 +29,10 @@ import numpy as np
 import pandas as pd
 from scipy.stats import beta
 
+from rankcert.data.loaders import DATA_STORE
+
 os.environ.setdefault("HF_ENDPOINT", "https://huggingface.co")
-DS = Path(os.environ.get("RANKCERT_DATA", str(Path.cwd() / "rankcert" / "data_store")))
+DS = DATA_STORE
 OUTDIR = "outputs"
 os.makedirs(OUTDIR, exist_ok=True)
 JUDGE = os.environ.get("RC_JUDGE", str(DS / "models" / "Qwen2.5-72B-Instruct-AWQ"))

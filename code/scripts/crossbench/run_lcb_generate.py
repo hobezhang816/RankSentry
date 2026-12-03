@@ -12,12 +12,13 @@ from __future__ import annotations
 import json
 import os
 import sys
-from pathlib import Path
 
 import pandas as pd
 
+from rankcert.data.loaders import DATA_STORE
+
 os.environ.setdefault("HF_ENDPOINT", "https://huggingface.co")
-DS = Path("rankcert/data_store/lcb")
+DS = DATA_STORE / "lcb"
 GEN = DS / "gen"
 GEN.mkdir(parents=True, exist_ok=True)
 MAXLEN = int(os.environ.get("RC_LCB_MAXLEN", "0"))   # 0 = all problems

@@ -27,6 +27,7 @@ MODEL = os.environ["RC_JUDGE_MODEL"]
 CACHE = loaders.DATA_STORE / "preds"
 OUT = "outputs/judge_audit_sweabs_relaxed.csv"
 
+os.makedirs("outputs", exist_ok=True)
 lb = loaders.build_leaderboard("verified", min_resolved=5)
 inst = loaders.load_instances("verified")
 abs_df = loaders.load_swe_abs_audit()

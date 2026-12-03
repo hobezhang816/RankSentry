@@ -9,11 +9,11 @@ Writes ifeval/scored/<model>.parquet (key, follow, per-instruction list) for eve
 """
 from __future__ import annotations
 
-import json
 import sys
-from pathlib import Path
 
 import pandas as pd
+
+from rankcert.data.loaders import DATA_STORE
 
 # Google's verifier package must live at rankcert/ifeval_lib/instruction_following_eval/
 # (a checkout of google-research/instruction_following_eval, keeping its package name).
@@ -26,7 +26,7 @@ for _pk in ("punkt", "punkt_tab"):
         pass
 from instruction_following_eval import instructions_registry as R  # noqa: E402
 
-DS = Path("rankcert/data_store/ifeval")
+DS = DATA_STORE / "ifeval"
 GEN = DS / "gen"
 SCORED = DS / "scored"; SCORED.mkdir(parents=True, exist_ok=True)
 

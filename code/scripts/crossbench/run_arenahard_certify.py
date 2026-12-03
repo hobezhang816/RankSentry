@@ -19,6 +19,8 @@ import numpy as np
 import pandas as pd
 from scipy.stats import beta
 
+from run_arenahard import build_arena_leaderboard
+
 from rankcert.certify.selection import certified_gate
 from rankcert.pipeline import run_rankcert
 
@@ -27,16 +29,13 @@ def _cp_upper(k, n, delta):
     if n == 0:
         return 1.0
     return 1.0 if k >= n else float(beta.ppf(1 - delta, k + 1, n - k))
-import importlib.util
-spec = importlib.util.spec_from_file_location("rah", "scripts/crossbench/run_arenahard.py")
-rah = importlib.util.module_from_spec(spec); spec.loader.exec_module(rah)
 
 OUTDIR = "outputs"
 ALPHA = 0.05
 
 
 def main():
-    lb = rah.build_arena_leaderboard()
+    lb = build_arena_leaderboard()
     M, n = lb.Y.shape
     raw = lb.Y.mean(axis=1)
     aud = pd.read_csv(f"{OUTDIR}/arena_audit.csv").set_index("model")

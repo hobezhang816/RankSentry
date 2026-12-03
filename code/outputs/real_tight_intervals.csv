@@ -1,9 +1,0 @@
-benchmark,config,edge_density,mean_rank_width,adj_cert_frac
-verified,emp-Bernstein + Bonferroni,0.31,119.0,0.0
-verified,Hoeffding + Bonferroni,0.469,91.7,0.0
-verified,WSR betting + Bonferroni,0.488,88.6,0.0
-verified,emp-Bernstein + maxT,0.572,74.2,0.0
-lite,emp-Bernstein + Bonferroni,0.057,76.4,0.0
-lite,Hoeffding + Bonferroni,0.191,65.7,0.0
-lite,WSR betting + Bonferroni,0.223,63.1,0.0
-lite,emp-Bernstein + maxT,0.341,53.7,0.0

@@ -16,18 +16,19 @@ from __future__ import annotations
 import json
 import os
 import re
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from scipy.stats import beta
 
-DS = Path("rankcert/data_store/ifeval")
+from rankcert.data.loaders import DATA_STORE
+
+DS = DATA_STORE / "ifeval"
 GEN = DS / "gen"
 SCORED = DS / "scored"
 OUTDIR = "outputs"
 os.makedirs(OUTDIR, exist_ok=True)
-MODEL = os.environ.get("RC_JUDGE_MODEL", "rankcert/data_store/models/Qwen2.5-72B-Instruct-AWQ")
+MODEL = os.environ.get("RC_JUDGE_MODEL", str(DATA_STORE / "models" / "Qwen2.5-72B-Instruct-AWQ"))
 TP = int(os.environ.get("RC_TP", "1"))
 BUDGET = int(os.environ.get("RC_BUDGET", "60"))   # weak-pass cells audited per model
 CHUNK = int(os.environ.get("RC_CHUNK", "64"))

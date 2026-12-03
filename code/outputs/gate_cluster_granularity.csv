@@ -1,5 +1,0 @@
-granularity,n_clusters,admit_tau_0.40,admit_tau_0.45,admit_tau_0.50,admit_tau_0.55,admit_tau_0.60
-whole-repo,12,0,0,0,0,0
-repo x module,85,29,16,1,0,0
-repo x file,302,29,29,19,4,0
-iid (no cluster),500,29,29,26,9,1

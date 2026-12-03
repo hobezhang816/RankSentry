@@ -50,16 +50,13 @@ returns an assumption-light **no-go**.
 
 ```
 .
-├── code/                 Python package, experiment scripts, tests and result CSVs
-│   ├── src/rankcert/     the RankCert library (audit, contamination, certify, sim, baselines)
-│   ├── scripts/          experiment drivers behind the paper's tables and figures
+├── code/
+│   ├── src/rankcert/     RankCert library
+│   ├── scripts/          data preparation and experiment drivers
 │   ├── tests/            pytest suite
-│   ├── outputs/          result CSVs reported in the paper
-│   ├── human_audit/      human audit sheets and labels
-│   ├── figures/          figures used in the READMEs
-│   ├── pyproject.toml
-│   ├── LICENSE           copy of the MIT license, shipped with the package
-│   └── README.md         detailed code documentation
+│   ├── human_audit/      compact, fixed inputs for the human audit analyses
+│   ├── figures/          pipeline diagram
+│   └── README.md         experiment commands and data sources
 ├── CITATION.cff
 ├── LICENSE
 └── README.md
@@ -70,9 +67,9 @@ returns an assumption-light **no-go**.
 ```bash
 git clone https://github.com/hobezhang816/Rankcert.git rankcert
 cd rankcert
-pip install -e "code[dev]"
+python -m pip install -e "code[dev]"
 cd code
-python -m pytest
+OMP_NUM_THREADS=1 python -m pytest
 ```
 
 A minimal end-to-end example on a synthetic leaderboard:
@@ -102,22 +99,23 @@ print("admit:", gate.selected_models(), "| no-go:", nogo.selected_models())
 
 ## Reproducing the paper
 
-The statistical core is CPU-only. All result tables reported in the paper are committed
-as CSVs in `code/outputs/`.
+- **Simulations** run on a CPU with synthetic inputs.
+- **SWE-bench** uses pinned public outcomes and the SWE-ABS audit. The default
+  fetch matches the paper's 172-agent Verified roster and raw scores and yields an
+  81-agent Lite board. Run the following commands from `code/`.
 
-- **Simulations** re-run on a CPU with no external data.
-- **SWE-bench experiments** re-run on a CPU: `python scripts/fetch_data.py` (run inside
-  `code/`) downloads the public SWE-bench outcomes and the SWE-ABS audit (a few MB), and
-  the human audit labels are in `code/human_audit/`. The upstream
-  `swe-bench/experiments` repository keeps changing; pin it with `RANKCERT_EXP_REV=<commit>`
-  to get the paper's boards.
-- **Cross-benchmark boards** (IFEval, Arena-Hard, AIME, GPQA, LiveCodeBench): the model
-  generations, judge labels and model rosters are not bundled. The pipelines are provided
-  as GPU scripts (Linux + CUDA, `pip install -e "code[gpu]"`) and need a roster of
-  open-weights models to be supplied.
+  ```bash
+  python scripts/fetch_data.py
+  python scripts/swe_bench_ranks/run_swe_bench_rank_comparison.py
+  python scripts/deployment_gates/run_swe_bench_no_go.py
+  ```
 
-See [`code/README.md`](code/README.md) for every experiment driver and the exact inputs
-each one needs.
+- **Cross-benchmark workflows** cover IFEval, Arena-Hard, AIME, GPQA and LiveCodeBench.
+  Supply a model roster and weights for new GPU runs. The original rosters and
+  generations are unavailable, so reruns can produce different numbers.
+
+Scripts write results locally to `code/outputs/`. See the
+[reproduction guide](code/README.md) for the commands, inputs and dependencies.
 
 ## Main findings
 
@@ -127,11 +125,6 @@ each one needs.
 | **The deployment gate decides even where ranks tie.** | The A1-free no-go places **39 / 72 / 127** of 172 agents provably below the 50 / 60 / 70% clean bars. |
 | **Calibrated against a known clean target.** | Naive gate clean-FDR is 0.39–0.77 against a 0.10 target; RankCert holds it at **0.00** while remaining non-vacuous. |
 | **It generalizes.** | Same pattern across eight boards (SWE-bench, IFEval, Arena-Hard, LiveCodeBench, AIME, GPQA, …) and five oracle types. |
-
-<p align="center">
-  <img src="code/figures/fig_rankwidth_hist.png" width="48%">
-  <img src="code/figures/fig_gate_sweep.png" width="48%">
-</p>
 
 ## Citation
 
@@ -153,5 +146,5 @@ If you find RankCert useful, please cite:
 
 ## License
 
-The RankCert code is released under the [MIT License](LICENSE). `code/human_audit/`
-contains excerpts of public benchmark data (SWE-bench issues and patches, IFEval prompts) that remain under their original licenses.
+The RankCert code is released under the [MIT License](LICENSE). Data downloaded
+from benchmark providers is governed by the respective upstream terms.

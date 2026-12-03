@@ -37,6 +37,7 @@ OUT = f"outputs/judge_audit_verified{'_relaxed' if PROMPT == 'relaxed' else ''}.
 
 
 def main():
+    Path(OUT).parent.mkdir(parents=True, exist_ok=True)
     lb = loaders.build_leaderboard(BENCH, min_resolved=5)
     inst = loaders.load_instances(BENCH)        # HF parquet (gold patch + issue)
     raw = lb.raw_scores()

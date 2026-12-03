@@ -1,3 +1,0 @@
-regime,reject_raw_FDR,reject_audit_FDR,reject_audit_n,admit_iid_FDR,admit_cluster_FDR,admit_iid_n,admit_cluster_n,fdr_target
-clean,0.0,0.0,5.1,0.0,0.0,4.1,0.0,0.1
-adversarial,0.0,0.0,1.6,0.0,0.0,2.5,0.2,0.1

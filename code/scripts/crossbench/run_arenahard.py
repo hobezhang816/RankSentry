@@ -19,16 +19,16 @@ cached under $RANKCERT_DATA/arena. Writes outputs/arena_leaderboard.csv.
 from __future__ import annotations
 
 import os
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-os.environ.setdefault("HF_ENDPOINT", "https://huggingface.co")
+from rankcert.data.loaders import DATA_STORE
 from rankcert.data.schema import LeaderboardData
 from rankcert.pipeline import naive_bootstrap_rank_ci, run_rankcert
 
-DS = Path(os.environ.get("RANKCERT_DATA", str(Path.cwd() / "rankcert" / "data_store"))) / "arena"
+os.environ.setdefault("HF_ENDPOINT", "https://huggingface.co")
+DS = DATA_STORE / "arena"
 OUTDIR = "outputs"
 os.makedirs(OUTDIR, exist_ok=True)
 REPO = "cornfieldrm/arena-hard_judgments_gpt4-turbo_position-averaged_debugged"

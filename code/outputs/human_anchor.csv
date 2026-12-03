@@ -1,5 +1,0 @@
-board,comparator,comparator_role,n_cells,agreement,cohen_kappa,human_fp_rate,human_fp_cp_upper,comparator_fp_rate
-IFEval,72B judge (primary audit),primary,104,0.933,0.428,0.077,0.135,0.048
-IFEval,Qwen2.5-72B (held-out),held-out,104,0.933,0.428,0.077,0.135,0.048
-IFEval,Llama-3.3-70B (held-out),held-out,104,0.933,0.497,0.077,0.135,0.067
-SWE-bench Verified,SWE-ABS expert audit,primary,50,,,0.04,0.121,0.186

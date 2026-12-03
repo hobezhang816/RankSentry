@@ -1,8 +1,0 @@
-regime,expectation,rankcert_interval_cov,rankcert_false_dom,rankcert_edges,naive_false_dom
-neg-skill FP (motivating),valid,1.0,0.0,37.5,0.017
-pos-skill FP (reversed),valid,1.0,0.0,37.9,0.0
-skill-independent FP,valid,1.0,0.0,37.7,0.983
-homogeneous contamination,valid,1.0,0.0,45.3,0.0
-incomplete audit (A1 violated),must-break,0.0,0.0,17.0,0.053
-test false-neg (A3 violated),must-break,0.027,0.0,42.8,0.0
-"test false-neg, A3 bounded (valid v)",valid,1.0,0.0,6.9,0.0

@@ -9,19 +9,20 @@ from __future__ import annotations
 import json
 import os
 import sys
-from pathlib import Path
 
 import pandas as pd
 
+from rankcert.data.loaders import DATA_STORE
+
 os.environ.setdefault("HF_ENDPOINT", "https://huggingface.co")
 os.environ.setdefault("VLLM_USE_MODELSCOPE", "False")
-DS = Path("rankcert/data_store/ifeval")
+DS = DATA_STORE / "ifeval"
 GEN = DS / "gen"; GEN.mkdir(parents=True, exist_ok=True)
 
 
 def _resolve_local(repo):
     """Map a repo id to its local snapshot dir in the reasoning hfcache (offline)."""
-    hc = Path("rankcert/data_store/reasoning/hfcache")
+    hc = DATA_STORE / "reasoning" / "hfcache"
     d = hc / ("models--" + repo.replace("/", "--"))
     snaps = sorted((d / "snapshots").glob("*")) if (d / "snapshots").exists() else []
     for s in snaps:
@@ -34,7 +35,7 @@ def main():
     name = sys.argv[1]
     roster = {m["name"]: m for m in json.load(open(DS / "model_roster.json"))}
     spec = roster[name]
-    model_path = _resolve_local(spec["repo"])
+    model_path = spec.get("local") or _resolve_local(spec["repo"])
     from vllm import LLM, SamplingParams
     llm = LLM(model=model_path, tensor_parallel_size=spec.get("tp", 1),
               gpu_memory_utilization=0.85, max_model_len=4096, enforce_eager=True,

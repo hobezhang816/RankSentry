@@ -1,8 +1,0 @@
-statement,n_models,M,frac
-certified coarse dominance edges (of all pairs),8408,14706,0.572
-certified NOT in top-5,107,172,0.622
-certified NOT in top-10,100,172,0.581
-certified NOT in top-20,97,172,0.564
-certified in bottom half (rank_min>M/2),42,172,0.244
-certified in top half (rank_max<=M/2),36,172,0.209
-"adjacent (fine, 1-2pt) pairs certified",0,171,0.0

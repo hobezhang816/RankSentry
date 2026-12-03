@@ -23,13 +23,14 @@ from __future__ import annotations
 
 import json
 import os
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from scipy.stats import beta
 
-DS = Path("rankcert/data_store/reasoning")
+from rankcert.data.loaders import DATA_STORE
+
+DS = DATA_STORE / "reasoning"
 GEN = DS / "gen"
 OUTDIR = "outputs"
 os.makedirs(OUTDIR, exist_ok=True)

@@ -244,18 +244,22 @@ def build_leaderboard(
     otherwise all submissions in the split are used. ``min_resolved`` drops
     degenerate (near-zero) submissions.
 
-    Tries the full HuggingFace+experiments path first. If HuggingFace is
-    unreachable (air-gapped / restricted networks) and ``allow_offline`` is set,
-    falls back to :func:`rankcert.data.offline.build_leaderboard_offline`, which
-    reconstructs the instance universe and repo metadata from the cached
-    experiments outcome files alone (no HF call).
+    Uses a fetched SWE-bench snapshot when available. Pass ``exp_path`` or set
+    ``allow_offline=False`` to use the experiments checkout and HuggingFace
+    instance metadata. The snapshot loader reconstructs the instance universe
+    and repo metadata from the cached outcome files.
     """
+    from rankcert.data.offline import available_offline, build_leaderboard_offline
+
+    if allow_offline and exp_path is None and available_offline(benchmark):
+        return build_leaderboard_offline(benchmark, submissions=submissions,
+                                         min_resolved=min_resolved)
+
     try:
         return _build_leaderboard_hf(benchmark, submissions, min_resolved, exp_path)
     except Exception as e:  # noqa: BLE001  -- HF/network/datasets failure
         if not allow_offline:
             raise
-        from rankcert.data.offline import build_leaderboard_offline
         print(f"[loaders] HF path unavailable ({type(e).__name__}); using offline outcomes.")
         return build_leaderboard_offline(benchmark, submissions=submissions,
                                          min_resolved=min_resolved)

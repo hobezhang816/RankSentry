@@ -1,4 +1,0 @@
-config,edge_density,adj_cert_frac,mean_rank_width
-finite-sample only,0.556,0.125,4.6
-+ reasoning audit u^+,0.556,0.125,4.6
-+ contamination debit,0.556,0.125,4.6

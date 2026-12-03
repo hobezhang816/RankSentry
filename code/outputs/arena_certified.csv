@@ -1,3 +1,0 @@
-config,edge_density,adj_cert_frac,top1_set,mean_rank_width
-finite-sample only,0.23,0.0,"[1,2]",27.2
-"+ judge audit (u^+,v^+)",0.0,0.0,"[1,35]",35.0

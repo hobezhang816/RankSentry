@@ -1,4 +1,0 @@
-config,edge_density,adj_cert_frac,mean_rank_width,n_models,n_identified,n_abstained
-finite-sample only,0.036,0.0,7.8,8,6,2
-+ real contamination debit (c^+),0.0,0.0,6.0,6,6,2
-note: FE stale coef = contamination EVIDENCE (difficulty/skill-adjusted); per-model c^+ = cluster-bootstrap Bonferroni upper bound SUPPLIED to RankCert as the validity-bearing debit,,,,8,6,2

@@ -11,11 +11,10 @@ This script downloads only those small JSON files (a few MB total) via raw
 GitHub URLs (Python standard library only) and caches them under ``$RANKCERT_DATA``
 (default: ``./rankcert/data_store`` relative to the working directory).
 
-``swe-bench/experiments`` keeps changing (new submissions, new file layouts). To
-reproduce the paper's boards exactly, pin the repository revision with
-``RANKCERT_EXP_REV=<commit sha>``; the default is the moving ``main`` branch. HuggingFace is *not* contacted: the instance universe
-is reconstructed from the experiments outcome files and the repo is parsed from
-each instance id (see ``rankcert.data.offline``).
+By default this fetches the snapshot matching the paper's Verified board and Lite
+board dimensions. Set ``RANKCERT_EXP_REV`` to fetch a different revision and use a
+separate ``RANKCERT_DATA`` cache. The instance universe is reconstructed from
+the outcome files, with repository names parsed from the instance IDs.
 
 Usage::
 
@@ -28,16 +27,21 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from tempfile import NamedTemporaryFile
+from urllib.error import HTTPError
+from urllib.parse import quote
 
 DATA_STORE = Path(os.environ.get("RANKCERT_DATA", str(Path.cwd() / "rankcert" / "data_store")))
 EXP_STORE = DATA_STORE / "experiments_lite"
-REV = os.environ.get("RANKCERT_EXP_REV", "main")   # pin a commit for exact reproduction
-RAW = f"https://raw.githubusercontent.com/swe-bench/experiments/{REV}"
-API = "https://api.github.com/repos/swe-bench/experiments/contents"
+DEFAULT_REV = "7b0ed87e23b20f4250b17d4f69ef7fa008f1cca0"
+SWE_ABS_REV = "d5336305efce0064854311cce86f71a46a1fc12b"
+RAW = "https://raw.githubusercontent.com/swe-bench/experiments"
+API = "https://api.github.com/repos/swe-bench/experiments"
 SPLITS = ("verified", "lite", "bash-only")
 
 
@@ -45,49 +49,85 @@ def _get(url: str, accept: str | None = None, timeout: int = 25) -> bytes:
     headers = {"User-Agent": "rankcert-fetch"}
     if accept:
         headers["Accept"] = accept
-    return urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=timeout).read()
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=timeout) as resp:
+        return resp.read()
 
 
-def list_submissions(split: str) -> list[str]:
-    data = json.loads(_get(f"{API}/evaluation/{split}?ref={REV}", accept="application/vnd.github+json"))
+def _write_bytes(dest: Path, data: bytes) -> None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=dest.parent, delete=False) as tmp:
+        stage = Path(tmp.name)
+    try:
+        stage.write_bytes(data)
+        stage.replace(dest)
+    finally:
+        stage.unlink(missing_ok=True)
+
+
+def _resolve_revision(ref: str) -> str:
+    if re.fullmatch(r"[0-9a-f]{40}", ref):
+        return ref
+    return json.loads(_get(f"{API}/commits/{quote(ref, safe='')}"))["sha"]
+
+
+def list_submissions(split: str, revision: str) -> list[str]:
+    url = f"{API}/contents/evaluation/{split}?ref={revision}"
+    try:
+        data = json.loads(_get(url, accept="application/vnd.github+json"))
+    except HTTPError as e:
+        if split == "bash-only" and e.code == 404:
+            return []  # merged into Verified in newer snapshots
+        raise
     return [x["name"] for x in data if x["type"] == "dir"]
 
 
-def _fetch_one(split: str, sub: str) -> str:
-    # verified/lite -> results/results.json ; bash-only -> per_instance_details.json
-    rel = "per_instance_details.json" if split == "bash-only" else "results/results.json"
-    dest = EXP_STORE / "evaluation" / split / sub / rel
-    if dest.exists() and dest.stat().st_size > 0:
-        return "cached"
-    try:
-        data = _get(f"{RAW}/evaluation/{split}/{sub}/{rel}")
+def _fetch_one(revision: str, split: str, sub: str) -> str:
+    relative = f"evaluation/{split}/{sub}"
+    choices = ("results/results.json", "per_instance_details.json")
+    if split == "bash-only":
+        choices = choices[::-1]
+    for filename in choices:
+        dest = EXP_STORE / relative / filename
+        if dest.exists() and dest.stat().st_size > 0:
+            return "cached"
+        try:
+            data = _get(f"{RAW}/{revision}/{quote(relative)}/{filename}")
+        except HTTPError as e:
+            if e.code == 404:
+                continue
+            raise
         json.loads(data)
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes(data)
+        _write_bytes(dest, data)
         return "ok"
-    except Exception as e:  # noqa: BLE001
-        return f"FAIL:{type(e).__name__}"
+    return "missing"
 
 
-def fetch_experiments() -> dict[str, list[str]]:
+def fetch_experiments(revision: str) -> dict[str, list[str]]:
     """Download + cache outcome files for all splits; return the submission manifest."""
+    provenance = EXP_STORE / "source_revision.txt"
+    EXP_STORE.mkdir(parents=True, exist_ok=True)
+    if not provenance.exists() and (EXP_STORE / "evaluation").exists():
+        raise RuntimeError(f"Existing outcomes under {EXP_STORE} have no revision record. "
+                           "Set RANKCERT_DATA to a fresh directory for this fetch.")
+    try:
+        with provenance.open("x") as fh:
+            fh.write(revision + "\n")
+    except FileExistsError:
+        if provenance.read_text().strip() != revision:
+            raise RuntimeError(f"The outcomes under {EXP_STORE} belong to a different revision. "
+                               "Set RANKCERT_DATA to a separate directory for this fetch.")
+
+    print(f"[fetch] SWE-bench experiments revision: {revision}")
     manifest: dict[str, list[str]] = {}
     for split in SPLITS:
-        try:
-            subs = list_submissions(split)
-        except Exception as e:  # noqa: BLE001
-            print(f"[fetch] {split}: could not list submissions ({type(e).__name__})")
-            subs = []
+        subs = list_submissions(split, revision)
         manifest[split] = subs
-        jobs = [(split, s) for s in subs]
-        ok = fail = 0
         with ThreadPoolExecutor(max_workers=16) as ex:
-            for st in ex.map(lambda a: _fetch_one(*a), jobs):
-                ok += st in ("ok", "cached")
-                fail += st.startswith("FAIL")
-        print(f"[fetch] {split}: {ok}/{len(subs)} cached  ({fail} unavailable)")
-    EXP_STORE.mkdir(parents=True, exist_ok=True)
-    (EXP_STORE / "manifest.json").write_text(json.dumps(manifest, indent=1))
+            missing = sum(status == "missing"
+                          for status in ex.map(lambda sub: _fetch_one(revision, split, sub), subs))
+        print(f"[fetch] {split}: {len(subs) - missing}/{len(subs)} cached "
+              f"({missing} without outcome files)")
+    _write_bytes(EXP_STORE / "manifest.json", json.dumps(manifest, indent=2).encode())
     return manifest
 
 
@@ -97,23 +137,17 @@ def fetch_swe_abs() -> Path:
     if dest.exists() and dest.stat().st_size > 0:
         print(f"[fetch] SWE-ABS: cached -> {dest}")
         return dest
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    for br in ("main", "master"):
-        try:
-            data = _get(f"https://raw.githubusercontent.com/OpenAgentEval/SWE-ABS/{br}/docs/swe_abs_data.json")
-            json.loads(data)
-            dest.write_bytes(data)
-            print(f"[fetch] SWE-ABS: {len(data)} bytes -> {dest}")
-            return dest
-        except Exception:  # noqa: BLE001
-            continue
-    print("[fetch] SWE-ABS: unavailable")
+    url = f"https://raw.githubusercontent.com/OpenAgentEval/SWE-ABS/{SWE_ABS_REV}/docs/swe_abs_data.json"
+    data = _get(url)
+    json.loads(data)
+    _write_bytes(dest, data)
+    print(f"[fetch] SWE-ABS: {len(data)} bytes -> {dest}")
     return dest
 
 
 def main(benchmarks=("verified", "lite")) -> None:
     print(f"[fetch] data store: {DATA_STORE}")
-    fetch_experiments()
+    fetch_experiments(_resolve_revision(os.environ.get("RANKCERT_EXP_REV", DEFAULT_REV)))
     fetch_swe_abs()
 
     # Build + summarize the offline leaderboards (no HuggingFace).

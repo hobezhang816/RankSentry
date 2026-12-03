@@ -1,9 +1,0 @@
-model,raw_follow,u_plus,debiased_floor
-Qwen2.5-32B-Instruct,0.758,0.114,0.672
-Qwen2.5-14B-Instruct,0.739,0.141,0.635
-Meta-Llama-3.1-8B-Instruct,0.697,0.167,0.581
-Qwen2.5-7B-Instruct,0.68,0.278,0.491
-Mistral-Nemo-Instruct-2407,0.558,0.167,0.465
-Phi-3.5-mini-instruct,0.503,0.236,0.384
-Mistral-7B-Instruct-v0.3,0.468,0.141,0.401
-Qwen3-8B,0.368,0.167,0.306

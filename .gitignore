@@ -12,9 +12,15 @@ venv/
 .coverage
 htmlcov/
 
-# Downloaded data caches (see code/scripts/fetch_data.py)
-code/rankcert/data_store/
+# Downloaded data, verifier checkout and generated experiment artifacts
 data_store/
+/code/rankcert/ifeval_lib/
+/code/outputs/
+/code/figures/fig_*.png
+/code/human_audit/*
+!/code/human_audit/ifeval_consensus_labels.csv
+!/code/human_audit/swe_consensus_labels.csv
+!/code/human_audit/swe_random_sample_labels.csv
 
 # Paper source is kept locally, not published in this repository
 paper/
@@ -35,5 +41,7 @@ paper/
 .idea/
 .vscode/
 
-# Scratch output of the GPU launch scripts
-code/.rc_scratch/
+# Local GPU launch scripts, logs and caches
+/code/scripts/crossbench/launch_lcb_generate_all.sh
+/code/scripts/crossbench/run_llama_judge.py
+/code/.rc_scratch/
