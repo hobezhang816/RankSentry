@@ -10,10 +10,13 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/python-%E2%89%A53.10-blue.svg)
 
-Zhengtao Yao, Hongbo Zhang, Liuyang Song, Haoyang Yao, Rong Fu,
-Jingyu Sun, Chenhao Wei, Lingyu Jiang, Guang Yang, Siheng Wang
+Zhengtao Yao<sup>1\*</sup>, Hongbo Zhang<sup>2\*</sup>, Liuyang Song<sup>2</sup>, Haoyang Yao<sup>2</sup>, Rong Fu<sup>3</sup>,<br>
+Jingyu Sun<sup>4</sup>, Chenhao Wei<sup>5</sup>, Lingyu Jiang<sup>6</sup>, Guang Yang<sup>5</sup>, Siheng Wang<sup>6†</sup>
 
-University of Southern California
+<sup>1</sup>University of Southern California &nbsp; <sup>2</sup>Peking University &nbsp; <sup>3</sup>University of Macau<br>
+<sup>4</sup>University of Manchester &nbsp; <sup>5</sup>Stevens Institute of Technology &nbsp; <sup>6</sup>Westlake University
+
+<sup>\*</sup>Equal contribution &nbsp; <sup>†</sup>Corresponding author
 
 [**Paper**](https://arxiv.org/abs/2612.04061) · [**Quick start**](#quick-start) · [**Reproducing the paper**](#reproducing-the-paper) · [**Citation**](#citation)
 
