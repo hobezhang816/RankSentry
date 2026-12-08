@@ -9,7 +9,6 @@ The package is organized as:
     ranksentry.certify       concentration, multiple testing, clean intervals,
                            certified partial order / rank confidence sets
     ranksentry.sim           synthetic semi-simulation + validity metrics
-    ranksentry.report        tables + figures
 """
 
 __version__ = "0.1.0"

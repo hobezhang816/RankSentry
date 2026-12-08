@@ -25,10 +25,10 @@ Usage::
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
-import sys
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -164,4 +164,9 @@ def main(benchmarks=("verified", "lite")) -> None:
 
 
 if __name__ == "__main__":
-    main(tuple(a for a in sys.argv[1:] if not a.startswith("-")) or ("verified", "lite"))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("benchmarks", nargs="*", help="Boards to summarize: verified, lite.")
+    args = parser.parse_args()
+    if any(b not in ("verified", "lite") for b in args.benchmarks):
+        parser.error("benchmarks must be verified or lite")
+    main(tuple(args.benchmarks) or ("verified", "lite"))
