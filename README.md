@@ -1,15 +1,50 @@
+<div align="center">
+
 # RankSentry
 
-Implementation of **RankSentry: Certifying Close Comparisons in AI Leaderboards
-with FDR-Controlled Deployment Decisions** (AAAI-27).
+### Certifying Close Comparisons in AI Leaderboards with FDR-Controlled Deployment Decisions
 
-[Paper](https://arxiv.org/abs/2612.04061) · [PDF](https://arxiv.org/pdf/2612.04061) · [MIT license](LICENSE)
+[![AAAI-27](https://img.shields.io/badge/AAAI-2027-1565C0.svg)](https://aaai.org/conference/aaai/aaai-27/)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.04061-b31b1b.svg)](https://arxiv.org/abs/2612.04061)
+[![PDF](https://img.shields.io/badge/Paper-PDF-red.svg)](https://arxiv.org/pdf/2612.04061)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+![Python](https://img.shields.io/badge/python-%E2%89%A53.10-blue.svg)
 
-RankSentry propagates audit and contamination bounds into simultaneous score
-intervals, partial orders, rank confidence sets and deployment decisions. It
-abstains when the evidence cannot distinguish systems.
+Zhengtao Yao<sup>1\*</sup>, Hongbo Zhang<sup>2\*</sup>, Liuyang Song<sup>2</sup>, Haoyang Yao<sup>2</sup>, Rong Fu<sup>3</sup>,<br>
+Jingyu Sun<sup>4</sup>, Chenhao Wei<sup>5</sup>, Lingyu Jiang<sup>6</sup>, Guang Yang<sup>5</sup>, Siheng Wang<sup>6†</sup>
 
-## Scope
+<sup>1</sup>University of Southern California &nbsp; <sup>2</sup>Peking University &nbsp; <sup>3</sup>University of Macau<br>
+<sup>4</sup>University of Manchester &nbsp; <sup>5</sup>Stevens Institute of Technology &nbsp; <sup>6</sup>Westlake University
+
+<sup>\*</sup>Equal contribution &nbsp; <sup>†</sup>Corresponding author
+
+[**Paper**](https://arxiv.org/abs/2612.04061) · [**Quick start**](#install-and-test) · [**Reproduction**](#synthetic-reproduction) · [**Citation**](#citation-and-license)
+
+</div>
+
+---
+
+## Overview
+
+> When two systems score closely on a leaderboard, is the difference real?
+
+RankSentry is a distribution-free framework that certifies the credibility of
+leaderboard comparisons. It takes an observed leaderboard, a weak-oracle audit, and a
+contamination budget, and propagates them into
+
+- 📏 simultaneous **clean-performance intervals**,
+- 🪜 a **certified partial order** with rank confidence sets, and
+- 🚦 **FDR-controlled deployment gates** (admit / no-go).
+
+Abstention is a valid output: when the data cannot support a fine ordering, RankSentry
+returns no certificate; when a system can be certified *below* a deployment bar, it
+returns an assumption-light **no-go**.
+
+<p align="center"><img src="docs/assets/pipeline.png" alt="RankSentry workflow: audit and contamination bounds, clean intervals, ranking certificates and deployment gates" width="100%"></p>
+
+<p align="center"><sub>From observed scores and audit evidence to certified rankings and deployment decisions.</sub></p>
+
+## Repository scope
 
 This minimal release contains the statistical library, three reproduction commands,
 tests and installation metadata. Datasets, human-label CSVs, saved results,
@@ -26,6 +61,7 @@ code/
 │   └── run_swe_bench.py  rank sets and deployment decisions
 ├── tests/               unit and integration tests
 └── pyproject.toml       package metadata and dependencies
+docs/assets/            README workflow illustration
 ```
 
 ## Install and test
