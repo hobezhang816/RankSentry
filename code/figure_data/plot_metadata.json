@@ -1,0 +1,13 @@
+{
+  "rankwidth_means": {
+    "naive": 17.09546046751918,
+    "ranksentry": 118.95354805754171
+  },
+  "fdr_target": 0.1,
+  "provenance": "Histogram bins/counts, mean-line positions, and FDR curve values recovered from original PDF vector geometry. FDR values are rendered-coordinate precision, not original trial outputs. Gate sweep copied unchanged from outputs/gate_sweep.csv.",
+  "original_pdf_sha256": {
+    "fig_gate_sweep.pdf": "c716c01b3f565d550dd37d447832bd876b9864b7ed912b274bc5641652ecaadf",
+    "fig_rankwidth_hist.pdf": "e2e7f633f306043f495863f6e8091cf1c61e35e0426eb637701be6fa75413901",
+    "fig_fdr_vs_bias.pdf": "7bb940bd7a87feb831bfc3369305b3a2ba38a1d403756d4ca7c91a6081a0124b"
+  }
+}

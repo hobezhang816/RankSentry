@@ -133,6 +133,28 @@ Run LiveCodeBench preparation and execution in an isolated container or VM
 without credentials or network access when processing cached data. Preparation
 decodes serialized test data, and evaluation executes model-generated Python.
 
+## Recreate the paper figures
+
+From `code/`, install `python -m pip install -e ".[viz]"`, then run:
+
+```bash
+python scripts/figures/render_paper_figures.py
+```
+
+This writes vector PDFs and PNG previews of the rank-width histogram, FDR versus
+bias curve, and deployment-gate sweep to `figures/`, with RankSentry labels.
+Use `--output-dir PATH` to choose another destination. Times New Roman is used
+when installed; Liberation Serif or DejaVu Serif is the fallback.
+
+The small inputs in `figure_data/` preserve the previously plotted results;
+this command does not rerun the experiments. The gate sweep is copied from the
+original result CSV. Histogram bin counts were recovered from the original PDF
+vectors, with all RankSentry counts checked against the 172 per-agent results.
+Mean-line locations and FDR ordinates were recovered from PDF vector coordinates.
+The original FDR sweep trial outputs were unavailable: these ordinates reproduce
+the plotted curve to rendering precision and are not full-precision experimental
+measurements. `plot_metadata.json` records provenance and original figure hashes.
+
 ## Library layout
 
 - `src/ranksentry/audit/` estimates weak-oracle error bounds.
