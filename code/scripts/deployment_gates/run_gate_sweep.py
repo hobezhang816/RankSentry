@@ -15,7 +15,7 @@ a deployment curve for both directions:
     false positives). The A1-free no-go scales to the whole board; admit does not.
 
 Output: outputs/gate_sweep.csv  (one row per (direction, scope, tau)).
-CPU-only, real published SWE-ABS audit + released random-audit u^+ (no GPU/API).
+CPU-only, published SWE-ABS audit + externally supplied random-audit u^+ (no GPU/API).
 """
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ def _repo_clusters(data):
 
 
 def _human_uplus(data, human_df, col):
-    """Per-model (M,n) FP UPPER bound from the released random-complete audit.
+    """Per-model (M,n) FP UPPER bound from an externally supplied random audit.
     Models without an audit label get fallback 1.0 (no admit credit)."""
     M, n = data.Y.shape
     u = np.full((M, n), 1.0)

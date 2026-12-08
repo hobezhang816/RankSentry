@@ -15,10 +15,12 @@ Writes three CSVs:
     under the per-model / Bonferroni / repo-block-cluster u^+, plus the reject
     (below-bar) count from the u^- ceiling as a cross-check
 
-Run from code/: python scripts/deployment_gates/run_random_audit_uplus.py
+Run from code/: python scripts/deployment_gates/run_random_audit_uplus.py --labels PATH
+Audit data is supplied separately and is not bundled with the public code.
 """
 from __future__ import annotations
 
+import argparse
 import os
 from pathlib import Path
 
@@ -30,15 +32,27 @@ from ranksentry.certify.selection import certified_gate, certified_reject_gate
 from ranksentry.data import loaders
 
 OUTDIR = "outputs"
-LABELS = Path(__file__).resolve().parents[2] / "human_audit" / "swe_random_sample_labels.csv"
+ROOT = Path(__file__).resolve().parents[2]
 ALPHA = 0.10
 DELTA_AUD = 0.05
 TAUS = (0.50, 0.60, 0.70)
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    audit_dir = Path(os.environ.get("RANKSENTRY_AUDIT_DIR", str(ROOT / "human_audit")))
+    parser.add_argument(
+        "--labels", type=Path, default=audit_dir / "swe_random_sample_labels.csv",
+        help="External random-sample labels CSV (defaults to RANKSENTRY_AUDIT_DIR).",
+    )
+    args = parser.parse_args()
+    if not args.labels.is_file():
+        parser.error(
+            f"Missing audit input: {args.labels}. Audit data is not bundled; "
+            "supply --labels or RANKSENTRY_AUDIT_DIR."
+        )
+    df = pd.read_csv(args.labels)
     os.makedirs(OUTDIR, exist_ok=True)
-    df = pd.read_csv(LABELS)
     lab = df[pd.to_numeric(df["human_label"], errors="coerce").notna()].copy()
     lab["human_label"] = lab["human_label"].astype(int)
     if lab.empty:

@@ -19,6 +19,10 @@ Run the commands below from `code/`. Scripts write tables and logs to
 `outputs/`. The default download and generation cache is `ranksentry/data_store/`.
 Set `RANKSENTRY_DATA` to use a different cache. Both directories are ignored by Git.
 The two SWE-bench integration tests run after the outcomes are downloaded.
+Experimental datasets, CSV result tables, human audit labels and paper plotting
+tools are not included in this repository. The core tests and synthetic examples
+run without them. Data-dependent drivers need public downloads or inputs supplied
+by the person running them, as described below.
 
 ## CPU experiments
 
@@ -43,7 +47,6 @@ python scripts/swe_bench_ranks/run_swe_bench_rank_comparison.py
 python scripts/swe_bench_ranks/run_rank_interval_methods.py
 python scripts/swe_bench_ranks/run_swe_abs_rank_audit.py
 python scripts/deployment_gates/run_swe_bench_no_go.py
-python scripts/deployment_gates/run_random_audit_uplus.py
 python scripts/deployment_gates/run_gate_sweep.py
 python scripts/simulations/run_real_structured_semisim.py
 ```
@@ -62,14 +65,35 @@ for its repository, module and file sensitivity analysis.
 | SWE-bench rank decomposition, paired contrasts and power | `scripts/swe_bench_ranks/` includes `run_decomposition.py`, `run_paired_contrast.py`, `run_repo_cluster.py`, `run_power_planning.py` and `run_power_surface.py`. |
 | Deployment gates | `scripts/deployment_gates/` includes `run_fdr_gate.py`, `run_gate_stability.py` and `run_gate_detail.py`. The fine bar sweep uses the human audit bounds when `run_random_audit_uplus.py` has produced them. |
 | Bias and gate ablations | After the SWE-bench fetch, run `scripts/simulations/run_component_ablation.py` and `run_gate_ablation.py` in the same directory as the other simulation drivers. |
-| Human consensus checks | `scripts/deployment_gates/run_human_anchor.py` reproduces the label agreement and false-positive summaries using the bundled inputs. Its IFEval admission comparison also uses regenerated scores and audit bounds. |
+| Human consensus checks | `scripts/deployment_gates/run_human_anchor.py --audit-dir PATH` computes label agreement and false-positive summaries from externally supplied inputs. Its IFEval admission comparison also uses regenerated scores and audit bounds. |
 
-The [human audit inputs](human_audit/) contain consensus labels for 104 IFEval
-cells and 50 SWE-bench cells, plus the SWE-bench random-sample data with 800
-reviewed cells. The consensus files retain the comparator votes or SWE-ABS
-counts used in the comparisons. The random-sample file also retains the
-unlabelled entries used to count agents without public patches. A human label
-of `1` means genuine and `0` means a semantic false positive.
+### Externally supplied human audit labels
+
+Human audit CSVs are not distributed with this code. To run these analyses,
+provide your own audit inputs or separately obtained inputs in the following
+formats. A `human_label` of `1` means genuine and `0` means a semantic false
+positive.
+
+| Input filename | Required columns |
+| --- | --- |
+| `ifeval_consensus_labels.csv` | `model`, `key`, `human_label`, `judge_qwen_genuine`, `judge_llama_genuine` |
+| `swe_consensus_labels.csv` | `model`, `instance_id`, `human_label`, `swe_abs_fp_count`, `swe_abs_n_resolved` |
+| `swe_random_sample_labels.csv` | `model`, `instance_id`, `human_label`; optional `reviewer_a_label` and `reviewer_b_label` for reviewer agreement |
+
+Keep unlabelled random-sample rows with a blank `human_label` when counting agents
+without reviewed patches. Set an external directory for both drivers:
+
+```bash
+export RANKSENTRY_AUDIT_DIR=/absolute/path/to/audit_inputs
+python scripts/deployment_gates/run_human_anchor.py
+python scripts/deployment_gates/run_random_audit_uplus.py
+```
+
+Alternatively, pass `--audit-dir PATH` to `run_human_anchor.py` or `--labels FILE`
+to `run_random_audit_uplus.py`. The random-sample driver also needs the SWE-bench
+outcomes and SWE-ABS data from `scripts/fetch_data.py`. Without external labels,
+the drivers stop with an input error; the published human-audit results cannot
+be reproduced from this public repository alone.
 
 ### SWE-rebench and SWE-bench judge audits
 
@@ -132,28 +156,6 @@ scores and primary audit cells.
 Run LiveCodeBench preparation and execution in an isolated container or VM
 without credentials or network access when processing cached data. Preparation
 decodes serialized test data, and evaluation executes model-generated Python.
-
-## Recreate the paper figures
-
-From `code/`, install `python -m pip install -e ".[viz]"`, then run:
-
-```bash
-python scripts/figures/render_paper_figures.py
-```
-
-This writes vector PDFs and PNG previews of the rank-width histogram, FDR versus
-bias curve, and deployment-gate sweep to `figures/`, with RankSentry labels.
-Use `--output-dir PATH` to choose another destination. Times New Roman is used
-when installed; Liberation Serif or DejaVu Serif is the fallback.
-
-The small inputs in `figure_data/` preserve the previously plotted results;
-this command does not rerun the experiments. The gate sweep is copied from the
-original result CSV. Histogram bin counts were recovered from the original PDF
-vectors, with all RankSentry counts checked against the 172 per-agent results.
-Mean-line locations and FDR ordinates were recovered from PDF vector coordinates.
-The original FDR sweep trial outputs were unavailable: these ordinates reproduce
-the plotted curve to rendering precision and are not full-precision experimental
-measurements. `plot_metadata.json` records provenance and original figure hashes.
 
 ## Library layout
 

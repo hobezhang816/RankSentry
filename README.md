@@ -44,7 +44,7 @@ Abstention is a valid output: when the data cannot support a fine ordering, Rank
 returns no certificate; when a system can be certified *below* a deployment bar, it
 returns an assumption-light **no-go**.
 
-<p align="center"><img src="code/figures/pipeline.png" width="95%"></p>
+<p align="center"><img src="docs/assets/pipeline.png" width="95%"></p>
 
 ## Repository structure
 
@@ -54,9 +54,8 @@ returns an assumption-light **no-go**.
 │   ├── src/ranksentry/   RankSentry library
 │   ├── scripts/          data preparation and experiment drivers
 │   ├── tests/            pytest suite
-│   ├── human_audit/      compact, fixed inputs for the human audit analyses
-│   ├── figures/          pipeline diagram
 │   └── README.md         experiment commands and data sources
+├── docs/assets/          documentation illustrations
 ├── CITATION.cff
 ├── LICENSE
 └── README.md
@@ -113,6 +112,13 @@ print("admit:", gate.selected_models(), "| no-go:", nogo.selected_models())
 - **Cross-benchmark workflows** cover IFEval, Arena-Hard, AIME, GPQA and LiveCodeBench.
   Supply a model roster and weights for new GPU runs. The original rosters and
   generations are unavailable, so reruns can produce different numbers.
+
+This repository contains the implementation, experiment drivers, tests and
+documentation. Experimental CSVs, human audit labels, result figures and paper
+plotting tools are not distributed with the public code. Human-audit analyses
+require separately supplied labels; they cannot reproduce the paper's audit
+results from this repository alone. Synthetic examples and core tests require
+no private data.
 
 Scripts write results locally to `code/outputs/`. See the
 [reproduction guide](code/README.md) for the commands, inputs and dependencies.

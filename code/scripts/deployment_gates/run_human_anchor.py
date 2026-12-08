@@ -1,6 +1,7 @@
 """Cross-check the certified IFEval / SWE-bench audit bounds against a labelled sample.
 
-Reads the compact consensus labels and reference comparator votes in human_audit/.
+Reads externally supplied consensus labels and reference comparator votes.
+Use --audit-dir or RANKSENTRY_AUDIT_DIR; audit data is not bundled with the code.
 
 Computes, on the labelled cells only:
   * IFEval: agreement and Cohen's kappa between each judge column
@@ -17,6 +18,7 @@ CPU-only. The gate section also uses locally regenerated IFEval scores and audit
 """
 from __future__ import annotations
 
+import argparse
 import os
 from pathlib import Path
 
@@ -29,10 +31,8 @@ from ranksentry.data.loaders import DATA_STORE
 from ranksentry.data.schema import LeaderboardData
 
 ROOT = Path(__file__).resolve().parents[2]
-HA = ROOT / "human_audit"
 OUTDIR = ROOT / "outputs"
 DS = DATA_STORE / "ifeval"
-os.makedirs(OUTDIR, exist_ok=True)
 ALPHA = 0.05            # CP upper-bound level for the FP bound
 GATE_ALPHA = 0.10       # matches run_ifeval_certify.py
 GATE_TAUS = (0.30, 0.40, 0.50, 0.60)
@@ -55,9 +55,9 @@ def cohen_kappa(a, b) -> float:
     return (po - pe) / (1.0 - pe) if pe < 1.0 else 1.0
 
 
-def _load_consensus():
-    ci = pd.read_csv(HA / "ifeval_consensus_labels.csv")
-    cs = pd.read_csv(HA / "swe_consensus_labels.csv")
+def _load_consensus(audit_dir: Path):
+    ci = pd.read_csv(audit_dir / "ifeval_consensus_labels.csv")
+    cs = pd.read_csv(audit_dir / "swe_consensus_labels.csv")
     return ci, cs
 
 
@@ -148,7 +148,22 @@ def part_b_gate_robustness(ci) -> pd.DataFrame:
 
 
 def main():
-    ci, cs = _load_consensus()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--audit-dir", type=Path,
+        default=Path(os.environ.get("RANKSENTRY_AUDIT_DIR", str(ROOT / "human_audit"))),
+        help="Directory containing externally supplied consensus label CSVs.",
+    )
+    args = parser.parse_args()
+    missing = [name for name in ("ifeval_consensus_labels.csv", "swe_consensus_labels.csv")
+               if not (args.audit_dir / name).is_file()]
+    if missing:
+        parser.error(
+            f"Missing audit input(s) in {args.audit_dir}: {', '.join(missing)}. "
+            "Audit data is not bundled; supply --audit-dir or RANKSENTRY_AUDIT_DIR."
+        )
+    ci, cs = _load_consensus(args.audit_dir)
+    OUTDIR.mkdir(parents=True, exist_ok=True)
     val = pd.concat([part_a_ifeval_validation(ci), part_c_swe_a1_direction(cs)],
                     ignore_index=True)
     val.to_csv(OUTDIR / "human_anchor.csv", index=False)

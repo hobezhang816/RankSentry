@@ -16,11 +16,20 @@ htmlcov/
 data_store/
 /code/ranksentry/ifeval_lib/
 /code/outputs/
-/code/figures/fig_*.png
-/code/human_audit/*
-!/code/human_audit/ifeval_consensus_labels.csv
-!/code/human_audit/swe_consensus_labels.csv
-!/code/human_audit/swe_random_sample_labels.csv
+/code/figures/
+/code/figure_data/
+/code/human_audit/
+
+# Experimental datasets and result tables are stored outside the public release
+*.csv
+*.tsv
+*.parquet
+*.jsonl
+*.npy
+*.npz
+*.pkl
+*.pickle
+*.xlsx
 
 # Paper source is kept locally, not published in this repository
 paper/
