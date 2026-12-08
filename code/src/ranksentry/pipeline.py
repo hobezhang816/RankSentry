@@ -1,4 +1,4 @@
-"""High-level RankCert orchestration: from a LeaderboardData (+ optional audit /
+"""High-level RankSentry orchestration: from a LeaderboardData (+ optional audit /
 contamination inputs) to certified intervals, partial order, and summary tables.
 """
 
@@ -9,15 +9,15 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from rankcert.certify.intervals import CleanIntervals, compute_clean_intervals
-from rankcert.certify.partial_order import PartialOrderCert, certify_partial_order
-from rankcert.data.schema import LeaderboardData
+from ranksentry.certify.intervals import CleanIntervals, compute_clean_intervals
+from ranksentry.certify.partial_order import PartialOrderCert, certify_partial_order
+from ranksentry.data.schema import LeaderboardData
 
-__all__ = ["RankCertResult", "run_rankcert", "naive_bootstrap_rank_ci"]
+__all__ = ["RankSentryResult", "run_ranksentry", "naive_bootstrap_rank_ci"]
 
 
 @dataclass
-class RankCertResult:
+class RankSentryResult:
     intervals: CleanIntervals
     cert: PartialOrderCert
     data_name: str
@@ -44,7 +44,7 @@ class RankCertResult:
         }
 
 
-def run_rankcert(
+def run_ranksentry(
     data: LeaderboardData,
     u: np.ndarray | None = None,
     c: np.ndarray | None = None,
@@ -57,14 +57,14 @@ def run_rankcert(
     concentration: str = "eb",
     simultaneity: str = "bonferroni",
     reference: str = "raw",
-) -> RankCertResult:
+) -> RankSentryResult:
     ci = compute_clean_intervals(
         data, u=u, c=c, u_lower=u_lower, v=v, alpha=alpha, concentration=concentration,
         simultaneity=simultaneity, contam_mode=contam_mode, fresh_mask=fresh_mask,
     )
     ref = data.raw_scores() if reference == "raw" else ci.table["a_minus"]
     cert = certify_partial_order(ci, reference=ref)
-    return RankCertResult(ci, cert, data.name)
+    return RankSentryResult(ci, cert, data.name)
 
 
 def naive_bootstrap_rank_ci(data: LeaderboardData, n_boot: int = 2000, alpha: float = 0.05,

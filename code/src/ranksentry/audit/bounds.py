@@ -26,7 +26,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from rankcert.certify import concentration as conc
+from ranksentry.certify import concentration as conc
 
 __all__ = ["WeakOracleBounds", "compute_weak_oracle_bounds", "LearnedRiskModel"]
 

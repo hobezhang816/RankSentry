@@ -3,9 +3,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from rankcert.baselines import (mogstad_partial_order, ppi_ranking_partial_order,
+from ranksentry.baselines import (mogstad_partial_order, ppi_ranking_partial_order,
                                 rank_intervals_partial_order)
-from rankcert.data.schema import LeaderboardData
+from ranksentry.data.schema import LeaderboardData
 
 
 def _toy_leaderboard(M=8, n=400, seed=0):

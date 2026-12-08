@@ -16,8 +16,8 @@ import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr, pearsonr
 
-from rankcert.data import loaders
-from rankcert.audit.llm_judge import (LLMJudge, JUDGE_SYSTEM_RELAXED, build_prompt,
+from ranksentry.data import loaders
+from ranksentry.audit.llm_judge import (LLMJudge, JUDGE_SYSTEM_RELAXED, build_prompt,
                                       fetch_patch, fetch_patches_for)
 
 BUD = int(os.environ.get("RC_BUDGET", 40))

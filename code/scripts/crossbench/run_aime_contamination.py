@@ -1,8 +1,8 @@
-"""AIME (math, numeric answer-matching) board: contamination certificate + RankCert.
+"""AIME (math, numeric answer-matching) board: contamination certificate + RankSentry.
 
 Weak oracle Y = final integer answer matches gold. Clean Z = correct DERIVATION (audited
 separately by run_aime_audit.py -> u^+; read here if present, else u^+=0). The
-numeric-match verifier admits two FP modes RankCert targets: right-answer-wrong-reasoning
+numeric-match verifier admits two FP modes RankSentry targets: right-answer-wrong-reasoning
 and memorized answers. Contamination uses the staggered model-cutoff design: a problem is
 stale (potentially trained-on) for model m iff its AIME year <= m's cutoff. Two-way
 problem x model fixed effects identify the stale effect within problem (difficulty) and
@@ -20,9 +20,9 @@ import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
 
-from rankcert.data.loaders import DATA_STORE
-from rankcert.data.schema import LeaderboardData
-from rankcert.pipeline import run_rankcert
+from ranksentry.data.loaders import DATA_STORE
+from ranksentry.data.schema import LeaderboardData
+from ranksentry.pipeline import run_ranksentry
 
 DS = DATA_STORE / "reasoning"
 GEN = DS / "gen"
@@ -81,7 +81,7 @@ def main():
           f"placebo = {np.mean(placebo):+.4f}; LOO range [{min(r['stale_coef'] for r in loo):+.4f},"
           f"{max(r['stale_coef'] for r in loo):+.4f}]")
 
-    # ---- RankCert board (Y matrix) with optional reasoning-audit u^+ and contam debit ----
+    # ---- RankSentry board (Y matrix) with optional reasoning-audit u^+ and contam debit ----
     qids = sorted(long["qid"].unique()); qi = {q: j for j, q in enumerate(qids)}
     Y = np.full((len(models), len(qids)), np.nan)
     yr = np.zeros(len(qids))
@@ -99,14 +99,14 @@ def main():
         uvec = np.zeros(len(models))
     M, n = Yk.shape
     U = np.broadcast_to(uvec[:, None], (M, n)).copy()
-    raw = run_rankcert(lb, alpha=0.05, contam_mode="none").summary()        # no audit
-    base = run_rankcert(lb, u=U, alpha=0.05, contam_mode="none").summary()  # + reasoning audit u^+
+    raw = run_ranksentry(lb, alpha=0.05, contam_mode="none").summary()        # no audit
+    base = run_ranksentry(lb, u=U, alpha=0.05, contam_mode="none").summary()  # + reasoning audit u^+
     # contamination debit: subtract the (conservative) FE stale effect on each model's stale cells
     cstar = max(0.0, hi)  # one-sided upper CI of the pooled stale effect (conservative)
     C = np.zeros((M, n))
     for i, m in enumerate(models):
         C[i, yrk <= int(roster[m]["cutoff"][:4])] = cstar
-    deb = run_rankcert(lb, u=U, c=C, alpha=0.05, contam_mode="subtract").summary()
+    deb = run_ranksentry(lb, u=U, c=C, alpha=0.05, contam_mode="subtract").summary()
     pd.DataFrame([
         {"config": "finite-sample only", "edge_density": round(raw["edge_density"], 3),
          "adj_cert_frac": round(raw["frac_adjacent_certified"], 4), "mean_rank_width": round(raw["mean_rank_width"], 1)},

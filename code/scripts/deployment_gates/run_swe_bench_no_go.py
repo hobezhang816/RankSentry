@@ -37,10 +37,10 @@ import os
 import numpy as np
 import pandas as pd
 
-from rankcert.audit.bounds import (_fp_interval, compute_weak_oracle_bounds,
+from ranksentry.audit.bounds import (_fp_interval, compute_weak_oracle_bounds,
                                    weak_oracle_u_from_audit_counts)
-from rankcert.certify.selection import certified_gate, certified_reject_gate
-from rankcert.data import loaders
+from ranksentry.certify.selection import certified_gate, certified_reject_gate
+from ranksentry.data import loaders
 
 OUTDIR = "outputs"
 os.makedirs(OUTDIR, exist_ok=True)
@@ -213,7 +213,7 @@ def cluster_table(sub29, abs_df):
         n_clu = int(certified_gate(sub29, tau, alpha=ALPHA, u=u, contam_mode="none",
                                    clusters=clu).selected.sum())
         rows.append({"tau": tau, "n_repos": int(len(np.unique(clu))),
-                     "rankcert_admit_iid": n_iid, "rankcert_admit_cluster": n_clu})
+                     "ranksentry_admit_iid": n_iid, "ranksentry_admit_cluster": n_clu})
         print(f"  [cluster admit] tau={tau:.2f}: iid e-value {n_iid} -> "
               f"repo-block e-value {n_clu}")
     df = pd.DataFrame(rows)
@@ -223,7 +223,7 @@ def cluster_table(sub29, abs_df):
 
 # ---------------------------------------------------------------- validity semi-sim
 def _validity_trial(cfg, tau, seed):
-    from rankcert.sim.semisim import _audit, _generate
+    from ranksentry.sim.semisim import _audit, _generate
     rng = np.random.default_rng(seed)
     data, theta, Z = _generate(cfg, rng)
     above = theta >= tau                     # null for the reject gate / truth for admit
@@ -253,7 +253,7 @@ def _validity_trial(cfg, tau, seed):
 def validity_table(tau=0.5):
     from joblib import Parallel, delayed
 
-    from rankcert.sim.semisim import SemiSimConfig
+    from ranksentry.sim.semisim import SemiSimConfig
     common = dict(M=12, n=1200, theta_lo=0.15, theta_hi=0.85, audit_budget=500,
                   audit_by=("model",), leak_frac=0.4, min_audit=10, alpha=ALPHA)
     regimes = {

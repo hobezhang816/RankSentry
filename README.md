@@ -1,6 +1,6 @@
 <div align="center">
 
-# RankCert
+# RankSentry
 
 ### Certifying Close Comparisons in AI Leaderboards with FDR-Controlled Deployment Decisions
 
@@ -26,13 +26,13 @@ Jingyu Sun<sup>4</sup>, Chenhao Wei<sup>5</sup>, Lingyu Jiang<sup>6</sup>, Guang
 
 ## News
 
-- **2026-12** — RankCert is accepted at **AAAI-27**. The paper is on [arXiv](https://arxiv.org/abs/2612.04061) and the code is released.
+- **2026-12** — RankSentry is accepted at **AAAI-27**. The paper is on [arXiv](https://arxiv.org/abs/2612.04061) and the code is released.
 
 ## Overview
 
 > When two systems score closely on a leaderboard, is the difference real?
 
-RankCert is a distribution-free framework that certifies the credibility of
+RankSentry is a distribution-free framework that certifies the credibility of
 leaderboard comparisons. It takes an observed leaderboard, a weak-oracle audit, and a
 contamination budget, and propagates them into
 
@@ -40,7 +40,7 @@ contamination budget, and propagates them into
 - 🪜 a **certified partial order** with rank confidence sets, and
 - 🚦 **FDR-controlled deployment gates** (admit / no-go).
 
-Abstention is a valid output: when the data cannot support a fine ordering, RankCert
+Abstention is a valid output: when the data cannot support a fine ordering, RankSentry
 returns no certificate; when a system can be certified *below* a deployment bar, it
 returns an assumption-light **no-go**.
 
@@ -51,7 +51,7 @@ returns an assumption-light **no-go**.
 ```
 .
 ├── code/
-│   ├── src/rankcert/     RankCert library
+│   ├── src/ranksentry/   RankSentry library
 │   ├── scripts/          data preparation and experiment drivers
 │   ├── tests/            pytest suite
 │   ├── human_audit/      compact, fixed inputs for the human audit analyses
@@ -65,8 +65,8 @@ returns an assumption-light **no-go**.
 ## Quick start
 
 ```bash
-git clone https://github.com/hobezhang816/Rankcert.git rankcert
-cd rankcert
+git clone https://github.com/hobezhang816/Rankcert.git ranksentry
+cd ranksentry
 python -m pip install -e "code[dev]"
 cd code
 OMP_NUM_THREADS=1 python -m pytest
@@ -76,9 +76,9 @@ A minimal end-to-end example on a synthetic leaderboard:
 
 ```python
 import numpy as np
-from rankcert.data.schema import LeaderboardData
-from rankcert.pipeline import run_rankcert
-from rankcert.certify.selection import certified_gate, certified_reject_gate
+from ranksentry.data.schema import LeaderboardData
+from ranksentry.pipeline import run_ranksentry
+from ranksentry.certify.selection import certified_gate, certified_reject_gate
 
 rng = np.random.default_rng(0)
 M, n = 6, 500
@@ -90,7 +90,7 @@ lb = LeaderboardData(models=[f"model_{k}" for k in range(M)],
 u_upper = np.full((M, n), 0.05)   # false-positive upper bound u+ from the audit
 u_lower = np.full((M, n), 0.02)   # false-positive lower bound u- (e.g. detected FPs)
 
-res  = run_rankcert(lb, u=u_upper, u_lower=u_lower, alpha=0.05)
+res  = run_ranksentry(lb, u=u_upper, u_lower=u_lower, alpha=0.05)
 print(res.cert.table)                                                  # intervals + rank sets
 gate = certified_gate(lb, tau=0.5, u=u_upper, alpha=0.10)              # ADMIT (needs A1)
 nogo = certified_reject_gate(lb, tau=0.5, u_lower=u_lower, alpha=0.10) # NO-GO (A1-free)
@@ -123,16 +123,16 @@ Scripts write results locally to `code/outputs/`. See the
 | --- | --- |
 | **Coarse structure is certified; close ranks are not.** | 57.2% of all pairwise dominance relations certified, but **0%** of leaderboard-adjacent pairs; no agent certifiable as #1. |
 | **The deployment gate decides even where ranks tie.** | The A1-free no-go places **39 / 72 / 127** of 172 agents provably below the 50 / 60 / 70% clean bars. |
-| **Calibrated against a known clean target.** | Naive gate clean-FDR is 0.39–0.77 against a 0.10 target; RankCert holds it at **0.00** while remaining non-vacuous. |
+| **Calibrated against a known clean target.** | Naive gate clean-FDR is 0.39–0.77 against a 0.10 target; RankSentry holds it at **0.00** while remaining non-vacuous. |
 | **It generalizes.** | Same pattern across eight boards (SWE-bench, IFEval, Arena-Hard, LiveCodeBench, AIME, GPQA, …) and five oracle types. |
 
 ## Citation
 
-If you find RankCert useful, please cite:
+If you find RankSentry useful, please cite:
 
 ```bibtex
-@inproceedings{rankcert2027,
-  title     = {RankCert: Certifying Close Comparisons in AI Leaderboards with
+@inproceedings{ranksentry2027,
+  title     = {RankSentry: Certifying Close Comparisons in AI Leaderboards with
                FDR-Controlled Deployment Decisions},
   author    = {Yao, Zhengtao and Zhang, Hongbo and Song, Liuyang and Yao, Haoyang and
                Fu, Rong and Sun, Jingyu and Wei, Chenhao and Jiang, Lingyu and
@@ -146,5 +146,5 @@ If you find RankCert useful, please cite:
 
 ## License
 
-The RankCert code is released under the [MIT License](LICENSE). Data downloaded
+The RankSentry code is released under the [MIT License](LICENSE). Data downloaded
 from benchmark providers is governed by the respective upstream terms.

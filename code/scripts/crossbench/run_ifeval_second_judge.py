@@ -2,7 +2,7 @@
 single judge (Qwen2.5-72B).
 The SAME weak-passed cells are re-judged with an independent judge from a different family
 (Llama-3.3-70B-Instruct-AWQ) and report: (a) per-cell agreement / Cohen's kappa with the
-primary judge, (b) per-model detected-FP rank correlation, (c) whether the RankCert board
+primary judge, (b) per-model detected-FP rank correlation, (c) whether the RankSentry board
 (edge density, 50% gate) is unchanged when u^+ is recomputed from the second judge.
 
 Reuses the prompts of the already-audited cells (outputs/ifeval_audit_cells.csv).
@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import beta
 
-from rankcert.data.loaders import DATA_STORE
+from ranksentry.data.loaders import DATA_STORE
 
 DS = DATA_STORE / "ifeval"
 GEN = DS / "gen"
@@ -127,8 +127,8 @@ def main():
     mdf.to_csv(f"{OUTDIR}/ifeval_audit_llama.csv", index=False)
 
     # recompute board with Llama u^+
-    from rankcert.data.schema import LeaderboardData
-    from rankcert.pipeline import run_rankcert
+    from ranksentry.data.schema import LeaderboardData
+    from ranksentry.pipeline import run_ranksentry
     SCORED = DS / "scored"
     base = {m: pd.read_parquet(SCORED / f"{m}.parquet").set_index("key")["follow"] for m in models}
     keys = sorted(base[models[0]].index)
@@ -137,7 +137,7 @@ def main():
     lb = LeaderboardData(models, [str(k) for k in keys], Y,
                          model_meta=pd.DataFrame({"model": models}), name="ifeval-llama")
     U = np.broadcast_to(uvec[:, None], (M, Y.shape[1])).copy()
-    s = run_rankcert(lb, u=U, alpha=ALPHA, contam_mode="none").summary()
+    s = run_ranksentry(lb, u=U, alpha=ALPHA, contam_mode="none").summary()
 
     pd.DataFrame([{"agreement": round(a, 3), "cohen_kappa": round(kappa, 3),
                    "fp_spearman": round(float(sp_corr), 3),

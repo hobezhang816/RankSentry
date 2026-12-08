@@ -15,7 +15,7 @@ import re
 
 import pandas as pd
 
-from rankcert.data.loaders import DATA_STORE
+from ranksentry.data.loaders import DATA_STORE
 
 os.environ.setdefault("HF_ENDPOINT", "https://huggingface.co")
 os.environ.setdefault("VLLM_USE_MODELSCOPE", "False")

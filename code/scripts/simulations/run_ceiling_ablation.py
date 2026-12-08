@@ -5,7 +5,7 @@ Toggles ONLY the ceiling channel (u^-) on the same real-structured population
 
   raw (no audit)            -- floor = raw LB, ceiling = raw UB         (u=0,   u^-=0)
   floor-only (no ceiling)   -- floor = Y(1-u^+), ceiling = raw UB       (u=u^+, u^-=0)
-  full RankCert             -- floor = Y(1-u^+), ceiling = Y(1-u^-)     (u=u^+, u^-=u^-)
+  full RankSentry             -- floor = Y(1-u^+), ceiling = Y(1-u^-)     (u=u^+, u^-=u^-)
 
 floor-only and full differ in exactly one term (u_lower), so any gap is attributable
 to ceiling deflation alone. Metrics (vs the KNOWN injected clean ranking):
@@ -32,11 +32,11 @@ import os
 import numpy as np
 import pandas as pd
 
-from rankcert.data.loaders import DATA_STORE
-from rankcert.audit.bounds import compute_weak_oracle_bounds
-from rankcert.certify.intervals import compute_clean_intervals
-from rankcert.certify.partial_order import certify_partial_order
-from rankcert.data.strata import assign_strata
+from ranksentry.data.loaders import DATA_STORE
+from ranksentry.audit.bounds import compute_weak_oracle_bounds
+from ranksentry.certify.intervals import compute_clean_intervals
+from ranksentry.certify.partial_order import certify_partial_order
+from ranksentry.data.strata import assign_strata
 
 from run_real_structured_semisim import ALPHA, _audit_real, _clean_ranks, _mk_data
 
@@ -163,7 +163,7 @@ def real_ifeval_panel():
     and u^- are the Clopper-Pearson upper/lower bounds of the real detected substance-FP."""
     from pathlib import Path
     from scipy.stats import beta
-    from rankcert.data.schema import LeaderboardData
+    from ranksentry.data.schema import LeaderboardData
     ds = DATA_STORE / "ifeval" / "scored"
     models = sorted(p.stem for p in ds.glob("*.parquet"))
     ap = Path("outputs/ifeval_audit.csv")

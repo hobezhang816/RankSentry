@@ -6,7 +6,7 @@ weak-oracle FP rate; audited labels reveal Z. Each configuration is run for
 false-dominance, interval width, and power.
 
 Two ablation axes:
-  (i)  AUDIT ablation -- per-model stratum audit (RankCert) vs pooled vs none vs
+  (i)  AUDIT ablation -- per-model stratum audit (RankSentry) vs pooled vs none vs
        raw pass/fail; the latter two are the invalid shortcuts whose coverage
        collapses.
   (ii) CONCENTRATION ablation -- empirical-Bernstein / Hoeffding / betting / maxT,
@@ -21,7 +21,7 @@ import os
 import numpy as np
 import pandas as pd
 
-from rankcert.sim.semisim import SemiSimConfig, run_semisim, summarize
+from ranksentry.sim.semisim import SemiSimConfig, run_semisim, summarize
 
 OUTDIR = "outputs"
 os.makedirs(OUTDIR, exist_ok=True)
@@ -36,7 +36,7 @@ configs: list[tuple[str, dict]] = []
 
 # (i) AUDIT ablation (fixed n=500, b=150, eb/bonferroni)
 configs += [
-    ("audit:stratum (RankCert)", dict(n=500, audit_budget=150, audit_method="stratum",
+    ("audit:stratum (RankSentry)", dict(n=500, audit_budget=150, audit_method="stratum",
                                       audit_by=("model", "benchmark"), contam_method="fresh_only")),
     ("audit:pooled (global)",    dict(n=500, audit_budget=150, audit_method="global",
                                       contam_method="fresh_only")),
@@ -48,7 +48,7 @@ configs += [
                                            contam_method="none", concentration="clopper_pearson")),
 ]
 
-# (ii) CONCENTRATION ablation (RankCert stratum audit, larger budget for power)
+# (ii) CONCENTRATION ablation (RankSentry stratum audit, larger budget for power)
 for conc in ("eb", "hoeffding", "betting"):
     configs.append((f"conc:{conc}", dict(n=2000, audit_budget=500, audit_method="stratum",
                                           audit_by=("model", "benchmark"),
@@ -111,11 +111,11 @@ def get(name):
     r = out[out["config"] == name]
     return r.iloc[0] if len(r) else None
 
-lines = [f"RankCert -- validity / ablation sweep ({len(configs)} configs x {N_TRIALS} trials, alpha=0.05)",
+lines = [f"RankSentry -- validity / ablation sweep ({len(configs)} configs x {N_TRIALS} trials, alpha=0.05)",
          "Generative model: theta_clean in [0.15,0.85]; per-agent contamination + weak-oracle FP; "
          "audited labels = ground truth. Estimand = theta_clean. Full CSV: outputs/validity_sweep.csv\n",
          "=== KEY VALIDITY RESULT (main theorem, empirical) ==="]
-for nm in ["audit:stratum (RankCert)", "audit:pooled (global)", "audit:none (no weak-oracle)",
+for nm in ["audit:stratum (RankSentry)", "audit:pooled (global)", "audit:none (no weak-oracle)",
            "raw pass/fail (no correction)"]:
     r = get(nm)
     if r is not None:

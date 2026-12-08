@@ -18,7 +18,7 @@ air-gapped environments HF may be unreachable while the public
   cutoff, so contamination is handled by the fixed-``c`` sensitivity sweep).
 
 Outcome files are fetched/cached by :func:`fetch_experiments` (see
-``scripts/fetch_data.py``) under ``$RANKCERT_DATA/experiments_lite``.
+``scripts/fetch_data.py``) under ``$RANKSENTRY_DATA/experiments_lite``.
 """
 
 from __future__ import annotations
@@ -31,8 +31,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from rankcert.data.loaders import MODEL_META, _infer_model_meta, _canonical_benchmark
-from rankcert.data.schema import LeaderboardData
+from ranksentry.data.loaders import MODEL_META, _infer_model_meta, _canonical_benchmark
+from ranksentry.data.schema import LeaderboardData
 
 __all__ = [
     "OFFLINE_STORE",
@@ -54,7 +54,7 @@ _HF_PARQUET = {
 }
 
 OFFLINE_STORE = Path(
-    os.environ.get("RANKCERT_DATA", str(Path.cwd() / "rankcert" / "data_store"))
+    os.environ.get("RANKSENTRY_DATA", str(Path.cwd() / "ranksentry" / "data_store"))
 ) / "experiments_lite"
 
 # experiments-repo split directory for each benchmark name exposed.
@@ -101,10 +101,10 @@ def _len_or_count(val) -> int:
 def load_instances_parquet(benchmark: str = "verified", store: Path | None = None) -> pd.DataFrame:
     """Load full instance metadata (gold patch, problem statement, dates, ...) from
     the HuggingFace dataset parquet via ``$HF_ENDPOINT`` (default huggingface.co), with
-    no ``datasets`` library. Cached under ``$RANKCERT_DATA/instances``.
+    no ``datasets`` library. Cached under ``$RANKSENTRY_DATA/instances``.
 
     Returns a DataFrame indexed by ``instance_id`` with the same columns the rest of
-    the pipeline expects from :func:`rankcert.data.loaders.load_instances`.
+    the pipeline expects from :func:`ranksentry.data.loaders.load_instances`.
     """
     import urllib.request
 
@@ -119,7 +119,7 @@ def load_instances_parquet(benchmark: str = "verified", store: Path | None = Non
         for _ in range(4):
             try:
                 data = urllib.request.urlopen(
-                    urllib.request.Request(url, headers={"User-Agent": "rankcert"}),
+                    urllib.request.Request(url, headers={"User-Agent": "ranksentry"}),
                     timeout=120).read()
                 cache.write_bytes(data)
                 break
@@ -201,7 +201,7 @@ def build_leaderboard_offline(
 
     ``benchmark`` is ``"verified"`` or ``"lite"``. For Verified the bash-only
     (mini-SWE-agent) submissions are merged in, matching the public leaderboard
-    and the original :func:`rankcert.data.loaders.build_leaderboard`.
+    and the original :func:`ranksentry.data.loaders.build_leaderboard`.
     """
     store = Path(store or OFFLINE_STORE)
     split = "verified" if benchmark == "verified" else benchmark

@@ -19,8 +19,8 @@ import os
 import numpy as np
 import pandas as pd
 
-from rankcert.data import loaders
-from rankcert.pipeline import run_rankcert
+from ranksentry.data import loaders
+from ranksentry.pipeline import run_ranksentry
 
 OUTDIR = "outputs"
 os.makedirs(OUTDIR, exist_ok=True)
@@ -28,7 +28,7 @@ os.makedirs(OUTDIR, exist_ok=True)
 
 def main():
     lb = loaders.build_leaderboard("verified", min_resolved=5)
-    res = run_rankcert(lb, alpha=0.05, contam_mode="none",
+    res = run_ranksentry(lb, alpha=0.05, contam_mode="none",
                        concentration="eb", simultaneity="maxt")
     c = res.cert
     M = c.M

@@ -5,9 +5,9 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from rankcert.contamination.bounds import compute_contamination_bounds, sensitivity_grid
-from rankcert.contamination.strata_assign import assign_contamination_strata
-from rankcert.data.schema import LeaderboardData
+from ranksentry.contamination.bounds import compute_contamination_bounds, sensitivity_grid
+from ranksentry.contamination.strata_assign import assign_contamination_strata
+from ranksentry.data.schema import LeaderboardData
 
 
 def _contam_data(seed=0):

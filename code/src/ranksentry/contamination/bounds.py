@@ -20,8 +20,8 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from rankcert.certify import concentration as conc
-from rankcert.contamination.strata_assign import assign_contamination_strata
+from ranksentry.certify import concentration as conc
+from ranksentry.contamination.strata_assign import assign_contamination_strata
 
 __all__ = ["ContaminationBounds", "compute_contamination_bounds", "sensitivity_grid"]
 

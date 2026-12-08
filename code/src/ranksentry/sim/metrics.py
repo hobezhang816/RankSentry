@@ -7,7 +7,7 @@ from dataclasses import dataclass, asdict
 import numpy as np
 from scipy import stats
 
-from rankcert.certify.partial_order import PartialOrderCert
+from ranksentry.certify.partial_order import PartialOrderCert
 
 __all__ = ["TrialMetrics", "evaluate_trial"]
 

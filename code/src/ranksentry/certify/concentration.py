@@ -1,6 +1,6 @@
 """Finite-sample concentration bounds for means of bounded random variables.
 
-All estimands in RankCert are means of per-instance quantities living in [0, 1]
+All estimands in RankSentry are means of per-instance quantities living in [0, 1]
 (e.g. Y_{m,i}, Y_{m,i}(1 - u_{m,i})), so one-sided confidence bounds on
 such means are needed. Four families are provided, in increasing tightness /
 decreasing generality:

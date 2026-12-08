@@ -22,7 +22,7 @@ Gate components (each is the deployment gate with a subset of the corrections):
   finite-sample only     -- certified gate, CI but NO audit debit.
   + weak-oracle debit    -- finite-sample + u^+ (models the judge, not leakage).
   + contamination debit  -- finite-sample + fresh-only contamination debit (no u^+).
-  full RankCert          -- u^+ AND contamination debit.
+  full RankSentry          -- u^+ AND contamination debit.
 
 Metric per (regime, variant): worst-case clean-FDR over a tau grid (admitted models whose
 KNOWN clean score <= tau are false admissions) and mean admitted. CPU-only.
@@ -35,9 +35,9 @@ import os
 import numpy as np
 import pandas as pd
 
-from rankcert.audit.bounds import compute_weak_oracle_bounds
-from rankcert.certify.selection import certified_gate
-from rankcert.data.strata import assign_strata
+from ranksentry.audit.bounds import compute_weak_oracle_bounds
+from ranksentry.certify.selection import certified_gate
+from ranksentry.data.strata import assign_strata
 
 from run_real_structured_semisim import (GATE_ALPHA, GATE_TAUS, build_population,
                                          _audit_real, _mk_data)
@@ -48,7 +48,7 @@ N_TRIALS = int(os.environ.get("RC_TRIALS", "300"))
 N_JOBS = int(os.environ.get("RC_JOBS", "16"))
 AUDIT_BUDGET = int(os.environ.get("RC_AUDIT", "2300"))
 
-VARIANTS = ("raw (point)", "finite-sample", "+ weak-oracle", "+ contamination", "full RankCert")
+VARIANTS = ("raw (point)", "finite-sample", "+ weak-oracle", "+ contamination", "full RankSentry")
 CONTAM_TAUS = (0.45, 0.50, 0.55)        # bars spanning the planted clean ladder
 
 
@@ -90,7 +90,7 @@ def _select(name, data, tau, wb, fresh_mask, contam_on):
         return certified_gate(data, tau, alpha=GATE_ALPHA,
                               fresh_mask=fresh_mask if contam_on else None,
                               contam_mode="fresh_only" if contam_on else "none").selected
-    if name == "full RankCert":
+    if name == "full RankSentry":
         return certified_gate(data, tau, alpha=GATE_ALPHA, u=wb.u,
                               fresh_mask=fresh_mask if contam_on else None,
                               contam_mode="fresh_only" if contam_on else "none").selected

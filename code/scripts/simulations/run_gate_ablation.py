@@ -1,6 +1,6 @@
 """Component ablation of the deployment gate.
 
-Decomposes the RankCert gate into its components on the same real-structured population
+Decomposes the RankSentry gate into its components on the same real-structured population
 (run_real_structured_semisim.build_population):
 
   (1) raw score        + e-BH         -- the naive gate (no debiasing at all)
@@ -8,7 +8,7 @@ Decomposes the RankCert gate into its components on the same real-structured pop
                                           (isolates the e-value channel)
   (3) weak-oracle debias + e-BH        -- debias + e-BH, NO contamination debit
                                           (= PPI-style: models the judge, not leakage)
-  (4) weak-oracle debias + contam debit + e-BH  -- the full RankCert gate
+  (4) weak-oracle debias + contam debit + e-BH  -- the full RankSentry gate
 
 The contrasts (2) vs (3) isolates the e-value construction under arbitrary cross-agent
 dependence from shared instances; (3) vs (4) isolates the contamination debit.
@@ -25,9 +25,9 @@ import numpy as np
 import pandas as pd
 from scipy.stats import norm
 
-from rankcert.audit.bounds import compute_weak_oracle_bounds
-from rankcert.certify.selection import certified_gate, e_bh, ev_mean_exceeds
-from rankcert.data.strata import assign_strata
+from ranksentry.audit.bounds import compute_weak_oracle_bounds
+from ranksentry.certify.selection import certified_gate, e_bh, ev_mean_exceeds
+from ranksentry.data.strata import assign_strata
 
 from run_real_structured_semisim import (GATE_ALPHA, build_population,
                                           _audit_real, _mk_data)

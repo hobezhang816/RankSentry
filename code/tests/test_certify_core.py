@@ -1,15 +1,15 @@
-"""Unit + Monte-Carlo validity tests for the RankCert certification core."""
+"""Unit + Monte-Carlo validity tests for the RankSentry certification core."""
 
 from __future__ import annotations
 
 import numpy as np
 import pytest
 
-from rankcert.certify import concentration as conc
-from rankcert.certify import multiple_testing as mt
-from rankcert.certify.intervals import compute_clean_intervals
-from rankcert.certify.partial_order import certify_partial_order
-from rankcert.data.schema import LeaderboardData
+from ranksentry.certify import concentration as conc
+from ranksentry.certify import multiple_testing as mt
+from ranksentry.certify.intervals import compute_clean_intervals
+from ranksentry.certify.partial_order import certify_partial_order
+from ranksentry.data.schema import LeaderboardData
 
 
 # --------------------------------------------------------------------------- #
@@ -146,7 +146,7 @@ def test_contamination_lowers_L():
 # --------------------------------------------------------------------------- #
 def test_partial_order_separated_intervals():
     # three clearly separated models -> full chain certified
-    from rankcert.certify.intervals import CleanIntervals
+    from ranksentry.certify.intervals import CleanIntervals
     import pandas as pd
 
     models = ["a", "b", "c"]
@@ -163,7 +163,7 @@ def test_partial_order_separated_intervals():
 
 
 def test_partial_order_overlapping_intervals():
-    from rankcert.certify.intervals import CleanIntervals
+    from ranksentry.certify.intervals import CleanIntervals
     import pandas as pd
 
     models = ["a", "b", "c"]

@@ -8,7 +8,7 @@ Utility of an admitted set S, given held-out-judge clean truth (theta_clean > ta
         - (#good missed)      * rho        # opportunity cost of not deploying a clean-good model
 kappa (false-admit cost) and rho (missed-good cost) are swept across three gates:
   raw leaderboard (top-by-score, admit all above tau on the WEAK score),
-  naive e-BH (FDR on raw), and RankCert e-BH (debited).
+  naive e-BH (FDR on raw), and RankSentry e-BH (debited).
 The output is the REGIME BOUNDARY: the kappa above which the debited gate has higher
 utility than the raw-score gates.
 
@@ -24,9 +24,9 @@ import numpy as np
 import pandas as pd
 from scipy.stats import beta
 
-from rankcert.data.loaders import DATA_STORE
-from rankcert.certify.selection import certified_gate
-from rankcert.data.schema import LeaderboardData
+from ranksentry.data.loaders import DATA_STORE
+from ranksentry.certify.selection import certified_gate
+from ranksentry.data.schema import LeaderboardData
 
 DS = DATA_STORE / "ifeval"
 SCORED = DS / "scored"
@@ -83,7 +83,7 @@ def main():
             sr.append(raw_gate_sel(Yb, tau))
             sn.append(certified_gate(lbb, tau, alpha=ALPHA, contam_mode="none").selected)
             sc.append(certified_gate(lbb, tau, alpha=ALPHA, u=Ub, contam_mode="none").selected)
-        return {"raw leaderboard": sr, "naive e-BH": sn, "RankCert e-BH": sc}
+        return {"raw leaderboard": sr, "naive e-BH": sn, "RankSentry e-BH": sc}
 
     def utility(sel, above, kappa, rho):
         tg = int((sel & above).sum())
@@ -105,7 +105,7 @@ def main():
                          "kappa_falseadmit": kappa,
                          "U_raw": round(mean_u["raw leaderboard"], 3),
                          "U_naive_ebh": round(mean_u["naive e-BH"], 3),
-                         "U_rankcert": round(mean_u["RankCert e-BH"], 3),
+                         "U_ranksentry": round(mean_u["RankSentry e-BH"], 3),
                          "best_method": best})
     df = pd.DataFrame(rows)
     df.to_csv(f"{OUTDIR}/decision_regret.csv", index=False)
@@ -113,13 +113,13 @@ def main():
     print("Decision-regret on IFEval (held-out-judge clean truth; sweep tau x false-admit "
           f"cost kappa, rho={rho}):")
     print(df.to_string(index=False))
-    rc_wins = df[df["best_method"] == "RankCert e-BH"]
+    rc_wins = df[df["best_method"] == "RankSentry e-BH"]
     if len(rc_wins):
-        print(f"\nRankCert becomes the best decision rule in {len(rc_wins)}/{len(df)} "
+        print(f"\nRankSentry becomes the best decision rule in {len(rc_wins)}/{len(df)} "
               f"(tau,kappa) cells -- specifically when false-admit cost is high at the bars "
               f"where the naive gate over-admits (e.g. tau=0.55).")
     else:
-        print("\nRankCert never strictly wins on utility here (naive FDR already ~0 at these "
+        print("\nRankSentry never strictly wins on utility here (naive FDR already ~0 at these "
               "bars); the protection shows up only when naive over-admits.")
     print("saved -> outputs/decision_regret.csv")
 

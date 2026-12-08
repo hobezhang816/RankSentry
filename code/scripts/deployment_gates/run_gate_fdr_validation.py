@@ -25,9 +25,9 @@ import numpy as np
 import pandas as pd
 from scipy.stats import beta
 
-from rankcert.data.loaders import DATA_STORE
-from rankcert.certify.selection import certified_gate
-from rankcert.data.schema import LeaderboardData
+from ranksentry.data.loaders import DATA_STORE
+from ranksentry.certify.selection import certified_gate
+from ranksentry.data.schema import LeaderboardData
 
 DS = DATA_STORE / "ifeval"
 SCORED = DS / "scored"
@@ -114,7 +114,7 @@ def main():
             def stat(a):
                 a = np.array(a); return a.mean(), np.quantile(a, 0.05), np.quantile(a, 0.95)
             for method, fdp_l, adm_l, miss_l in [("naive e-BH", fdp_naive, adm_naive, miss_naive),
-                                                 ("RankCert e-BH", fdp_rc, adm_rc, miss_rc)]:
+                                                 ("RankSentry e-BH", fdp_rc, adm_rc, miss_rc)]:
                 fdr, flo, fhi = stat(fdp_l)
                 adm = np.mean(adm_l)
                 miss = np.mean(miss_l)
@@ -131,9 +131,9 @@ def main():
     print(df.to_string(index=False))
     # summary
     naive_max = df[df["method"] == "naive e-BH"]["clean_FDR"].max()
-    rc_max = df[df["method"] == "RankCert e-BH"]["clean_FDR"].max()
+    rc_max = df[df["method"] == "RankSentry e-BH"]["clean_FDR"].max()
     print(f"\nworst-case clean-FDR over all tau/directions:  naive={naive_max:.3f}  "
-          f"RankCert={rc_max:.3f}  (target alpha={ALPHA})")
+          f"RankSentry={rc_max:.3f}  (target alpha={ALPHA})")
     print("saved -> outputs/gate_fdr_validation.csv")
 
 

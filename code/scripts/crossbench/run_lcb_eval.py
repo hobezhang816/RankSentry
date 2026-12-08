@@ -1,6 +1,6 @@
 """Execute all cached LiveCodeBench generations -> per-(model,problem) pass@1 matrix.
 
-Reads rankcert/data_store/lcb/gen/<model>.parquet for every roster model, runs each
+Reads ranksentry/data_store/lcb/gen/<model>.parquet for every roster model, runs each
 solution against its decoded tests (parallel, subprocess+timeout), and writes the long
 outcome table outputs/lcb_outcomes.parquet (model, qid, passed). Execution is cached so
 the contamination analysis never re-runs code.
@@ -17,7 +17,7 @@ from joblib import Parallel, delayed
 sys.path.insert(0, "scripts")
 from _lcb_exec import extract_code, passes
 
-from rankcert.data.loaders import DATA_STORE
+from ranksentry.data.loaders import DATA_STORE
 
 DS = DATA_STORE / "lcb"
 OUTDIR = "outputs"

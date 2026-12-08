@@ -9,8 +9,8 @@ Writes outputs/real_tight_intervals.csv.
 """
 import os
 import pandas as pd
-from rankcert.data import loaders
-from rankcert.pipeline import run_rankcert
+from ranksentry.data import loaders
+from ranksentry.pipeline import run_ranksentry
 
 os.makedirs("outputs", exist_ok=True)
 CONFIGS = [
@@ -24,7 +24,7 @@ rows = []
 for bench in ("verified", "lite"):
     lb = loaders.build_leaderboard(bench, min_resolved=5)
     for name, kw in CONFIGS:
-        res = run_rankcert(lb, alpha=0.05, contam_mode="none", **kw)
+        res = run_ranksentry(lb, alpha=0.05, contam_mode="none", **kw)
         s = res.summary()
         rows.append({"benchmark": bench, "config": name,
                      "edge_density": round(s["edge_density"], 3),

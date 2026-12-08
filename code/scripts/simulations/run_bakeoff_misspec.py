@@ -1,12 +1,12 @@
-"""Misspecification stress test (semi-sim) of RankCert's coverage guarantee.
+"""Misspecification stress test (semi-sim) of RankSentry's coverage guarantee.
 
-The measured quantity is RankCert's GUARANTEED object -- simultaneous interval coverage of the
+The measured quantity is RankSentry's GUARANTEED object -- simultaneous interval coverage of the
 clean estimand theta^clean (Theorem 1) -- and family-wise false-dominance, under
-bias structures RankCert does NOT assume, plus one regime that violates a RankCert
+bias structures RankSentry does NOT assume, plus one regime that violates a RankSentry
 assumption outright:
 
   * neg-skill FP (motivating)  -- weaker agents inflate FP more. Valid.
-  * pos-skill FP (reversed)    -- STRONGER agents inflate FP more. RankCert must stay
+  * pos-skill FP (reversed)    -- STRONGER agents inflate FP more. RankSentry must stay
                                  valid: the audit bounds whatever FP is present,
                                  regardless of its correlation with skill.
   * skill-independent FP       -- FP heterogeneity uncorrelated with skill. Valid.
@@ -19,10 +19,10 @@ assumption outright:
                                  must drop below 1-alpha. This is the negative control
                                  for rows 1-4.
 
-Result: RankCert's interval coverage stays >= 1-alpha across every
+Result: RankSentry's interval coverage stays >= 1-alpha across every
 FP/contamination *shape* as long as A1-A3 hold (rows 1-4), and DROPS exactly when
 A1 is knowingly broken (row 5). The naive bootstrap makes false clean-dominance
-claims even in regimes where RankCert is valid.
+claims even in regimes where RankSentry is valid.
 
 Writes outputs/bakeoff_misspec.csv.
 """
@@ -33,11 +33,11 @@ import os
 import numpy as np
 import pandas as pd
 
-from rankcert.audit.bounds import compute_weak_oracle_bounds
-from rankcert.certify.intervals import compute_clean_intervals
-from rankcert.certify.partial_order import certify_partial_order
-from rankcert.contamination.strata_assign import assign_contamination_strata
-from rankcert.sim.semisim import SemiSimConfig, _audit, _generate
+from ranksentry.audit.bounds import compute_weak_oracle_bounds
+from ranksentry.certify.intervals import compute_clean_intervals
+from ranksentry.certify.partial_order import certify_partial_order
+from ranksentry.contamination.strata_assign import assign_contamination_strata
+from ranksentry.sim.semisim import SemiSimConfig, _audit, _generate
 from run_bakeoff import _clean_ranks, _metrics, _naive_cert
 
 OUTDIR = "outputs"
@@ -46,7 +46,7 @@ N_TRIALS = int(os.environ.get("RC_TRIALS", "300"))
 N_JOBS = int(os.environ.get("RC_JOBS", "16"))
 
 
-def _rankcert_intervals_and_cert(data, Z, cfg):
+def _ranksentry_intervals_and_cert(data, Z, cfg):
     rng = np.random.default_rng(cfg.extra.get("seed", 0))
     audit_df, ast = _audit(data, Z, cfg.audit_budget, cfg.audit_by, rng,
                            miss=cfg.audit_miss)
@@ -54,7 +54,7 @@ def _rankcert_intervals_and_cert(data, Z, cfg):
                                     bound="clopper_pearson", delta=cfg.alpha / 2,
                                     min_audit=cfg.min_audit)
     cst = assign_contamination_strata(data)
-    # A3 (false-negative) handling: when v_true>0, RankCert is given the matching
+    # A3 (false-negative) handling: when v_true>0, RankSentry is given the matching
     # false-negative upper bound v; v=0 (default) disables the correction -- a no-op
     # for every regime that does not set v_true, so rows 1-5 are unchanged.
     v = np.full_like(data.Y, cfg.v_true, dtype=float) if cfg.v_true > 0 else None
@@ -70,7 +70,7 @@ def trial(cfg, seed):
     data, theta, Z = _generate(cfg, rng)
     rc = _clean_ranks(theta)
     cfg2 = SemiSimConfig(**{**cfg.__dict__, "extra": {"seed": seed}})
-    ci, cert = _rankcert_intervals_and_cert(data, Z, cfg2)
+    ci, cert = _ranksentry_intervals_and_cert(data, Z, cfg2)
     # Theorem-1 object: simultaneous interval coverage of theta^clean.
     rc_int_cov = float(((ci.L <= theta) & (theta <= ci.U)).all())
     _, rc_false_dom, rc_edges = _metrics(cert, theta, rc)
@@ -116,9 +116,9 @@ def main():
         cfg = SemiSimConfig(**common, **kw)
         cov, fd, ne, nb_fd = run_regime(cfg, N_TRIALS, N_JOBS, seed0=9000)
         rows.append({"regime": label, "expectation": expect,
-                     "rankcert_interval_cov": round(float(cov), 3),
-                     "rankcert_false_dom": round(float(fd), 3),
-                     "rankcert_edges": round(float(ne), 1),
+                     "ranksentry_interval_cov": round(float(cov), 3),
+                     "ranksentry_false_dom": round(float(fd), 3),
+                     "ranksentry_edges": round(float(ne), 1),
                      "naive_false_dom": round(float(nb_fd), 3)})
         print(f"  {label:32s} [{expect:10s}] RC int-cov={cov:.3f} "
               f"RC false-dom={fd:.3f} RC edges={ne:.1f} | naive false-dom={nb_fd:.3f}")

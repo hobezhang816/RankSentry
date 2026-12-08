@@ -6,9 +6,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from rankcert.audit.bounds import LearnedRiskModel, _fp_upper, compute_weak_oracle_bounds
-from rankcert.data.schema import LeaderboardData
-from rankcert.data.strata import assign_strata
+from ranksentry.audit.bounds import LearnedRiskModel, _fp_upper, compute_weak_oracle_bounds
+from ranksentry.data.schema import LeaderboardData
+from ranksentry.data.strata import assign_strata
 
 
 def _data(M=4, n=120, seed=0):

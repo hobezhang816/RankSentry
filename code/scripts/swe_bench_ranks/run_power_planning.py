@@ -7,7 +7,7 @@ gap.
 Setup: two agents with clean scores theta and theta+Delta (theta=0.72, the real
 top-tier level), weak-oracle FP=0.18 (the SWE-ABS median), audit budget = n/2 of
 the passing patches, alpha=0.05. For each benchmark size n, the smallest
-gap Delta that RankCert certifies as a dominance with >=80% power over trials is
+gap Delta that RankSentry certifies as a dominance with >=80% power over trials is
 reported.
 
 Result: at n=500 no gap up to the 0.20 cap reaches 80% power; the MDE falls to 0.18 at
@@ -23,11 +23,11 @@ import os
 import numpy as np
 import pandas as pd
 
-from rankcert.audit.bounds import compute_weak_oracle_bounds
-from rankcert.certify.intervals import compute_clean_intervals
-from rankcert.certify.partial_order import certify_partial_order
-from rankcert.contamination.strata_assign import assign_contamination_strata
-from rankcert.sim.semisim import SemiSimConfig, _audit, _generate
+from ranksentry.audit.bounds import compute_weak_oracle_bounds
+from ranksentry.certify.intervals import compute_clean_intervals
+from ranksentry.certify.partial_order import certify_partial_order
+from ranksentry.contamination.strata_assign import assign_contamination_strata
+from ranksentry.sim.semisim import SemiSimConfig, _audit, _generate
 
 OUTDIR = "outputs"
 os.makedirs(OUTDIR, exist_ok=True)

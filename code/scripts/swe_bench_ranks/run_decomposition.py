@@ -1,11 +1,11 @@
 """Finite-sample-vs-bias decomposition on REAL SWE-bench Verified.
 
-Question: of the leaderboard's dissolution under RankCert, how much is finite
+Question: of the leaderboard's dissolution under RankSentry, how much is finite
 sampling alone (n=500), and how much is the weak-oracle / contamination bias on
 top? The corrections are peeled one layer at a time, reporting what each layer removes.
 
 Two scopes:
-  * FULL Verified (all agents): naive bootstrap (marginal, bias-blind) -> RankCert
+  * FULL Verified (all agents): naive bootstrap (marginal, bias-blind) -> RankSentry
     finite-sample-only (c=0, no audit) -> + contamination c in {0.05, 0.10}. The
     weak-oracle layer is omitted here because the SWE-ABS audit only covers 29 agents.
   * SWE-ABS top tier (29 agents): finite-sample-only -> + SWE-ABS detected-FP debit
@@ -28,9 +28,9 @@ import os
 import numpy as np
 import pandas as pd
 
-from rankcert.audit.bounds import weak_oracle_u_from_audit_counts
-from rankcert.data import loaders
-from rankcert.pipeline import naive_bootstrap_rank_ci, run_rankcert
+from ranksentry.audit.bounds import weak_oracle_u_from_audit_counts
+from ranksentry.data import loaders
+from ranksentry.pipeline import naive_bootstrap_rank_ci, run_ranksentry
 
 OUTDIR = "outputs"
 os.makedirs(OUTDIR, exist_ok=True)
@@ -70,10 +70,10 @@ def main():
                  "top1_rankset": f"[{int(lo[order[0]])},{int(hi[order[0]])}]",
                  "mean_rank_width": round(float(boot['boot_rank_width'].mean()), 1)})
 
-    res_fs = run_rankcert(lb, alpha=ALPHA, contam_mode="none")
+    res_fs = run_ranksentry(lb, alpha=ALPHA, contam_mode="none")
     rows.append(_row(f"Verified full (M={M})", "+ finite-sample simultaneous (c=0)", res_fs))
     for c in (0.05, 0.10):
-        res_c = run_rankcert(lb, c=np.full((M, n), c), alpha=ALPHA, contam_mode="subtract")
+        res_c = run_ranksentry(lb, c=np.full((M, n), c), alpha=ALPHA, contam_mode="subtract")
         rows.append(_row(f"Verified full (M={M})", f"+ contamination c={c:.2f}", res_c))
 
     # ---- SWE-ABS top tier (29 agents) ----------------------------------------
@@ -82,14 +82,14 @@ def main():
     sub = lb.subset_models(aud)
     Ms, ns = sub.Y.shape
 
-    res_s_fs = run_rankcert(sub, alpha=ALPHA, contam_mode="none")
+    res_s_fs = run_ranksentry(sub, alpha=ALPHA, contam_mode="none")
     rows.append(_row(f"SWE-ABS tier (M={Ms})", "finite-sample simultaneous (c=0)", res_s_fs))
 
     u = weak_oracle_u_from_audit_counts(sub, abs_df, delta=ALPHA, bound="clopper_pearson")
-    res_s_u = run_rankcert(sub, u=u, alpha=ALPHA, contam_mode="none")
+    res_s_u = run_ranksentry(sub, u=u, alpha=ALPHA, contam_mode="none")
     rows.append(_row(f"SWE-ABS tier (M={Ms})", "+ SWE-ABS detected-FP debit", res_s_u))
     for c in (0.05, 0.10):
-        res_s_uc = run_rankcert(sub, u=u, c=np.full((Ms, ns), c), alpha=ALPHA,
+        res_s_uc = run_ranksentry(sub, u=u, c=np.full((Ms, ns), c), alpha=ALPHA,
                                 contam_mode="subtract")
         rows.append(_row(f"SWE-ABS tier (M={Ms})", f"+ debit + contamination c={c:.2f}", res_s_uc))
 

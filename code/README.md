@@ -1,4 +1,4 @@
-# RankCert implementation and reproduction
+# RankSentry implementation and reproduction
 
 See the [repository README](../README.md) for the paper and a synthetic example
 using the public Python API.
@@ -16,8 +16,8 @@ OMP_NUM_THREADS=1 python -m pytest
 ```
 
 Run the commands below from `code/`. Scripts write tables and logs to
-`outputs/`. The default download and generation cache is `rankcert/data_store/`.
-Set `RANKCERT_DATA` to use a different cache. Both directories are ignored by Git.
+`outputs/`. The default download and generation cache is `ranksentry/data_store/`.
+Set `RANKSENTRY_DATA` to use a different cache. Both directories are ignored by Git.
 The two SWE-bench integration tests run after the outcomes are downloaded.
 
 ## CPU experiments
@@ -52,8 +52,8 @@ The fetcher pins [swe-bench/experiments](https://github.com/swe-bench/experiment
 and [SWE-ABS](https://github.com/OpenAgentEval/SWE-ABS/blob/d5336305efce0064854311cce86f71a46a1fc12b/docs/swe_abs_data.json).
 The reconstructed Verified board matches the 172 published model IDs and raw
 scores. The Lite board has 81 agents and 300 tasks. A different outcome revision
-can be downloaded with `RANKCERT_EXP_REV=<commit>` and a separate
-`RANKCERT_DATA` directory. The no-go driver also downloads Verified metadata
+can be downloaded with `RANKSENTRY_EXP_REV=<commit>` and a separate
+`RANKSENTRY_DATA` directory. The no-go driver also downloads Verified metadata
 from [Hugging Face](https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified)
 for its repository, module and file sensitivity analysis.
 
@@ -116,7 +116,7 @@ and [GPQA Diamond](https://huggingface.co/datasets/Idavidrein/gpqa) at fixed
 revisions. GPQA requires Hugging Face dataset access. The IFEval scorer uses
 [Google's verifier](https://github.com/google-research/google-research/tree/master/instruction_following_eval).
 Place the `instruction_following_eval` package at
-`code/rankcert/ifeval_lib/instruction_following_eval/` in the repository.
+`code/ranksentry/ifeval_lib/instruction_following_eval/` in the repository.
 
 For Arena-Hard judge agreement, run `run_arenahard_audit.py` a second time
 with `RC_JUDGE` pointing to the Llama judge weights and
@@ -135,11 +135,11 @@ decodes serialized test data, and evaluation executes model-generated Python.
 
 ## Library layout
 
-- `src/rankcert/audit/` estimates weak-oracle error bounds.
-- `src/rankcert/contamination/` assigns exposure strata and bounds contamination.
-- `src/rankcert/certify/` builds simultaneous intervals, partial orders and gates.
-- `src/rankcert/sim/` and `src/rankcert/baselines.py` implement validation and comparators.
-- `src/rankcert/pipeline.py` exposes `run_rankcert`.
+- `src/ranksentry/audit/` estimates weak-oracle error bounds.
+- `src/ranksentry/contamination/` assigns exposure strata and bounds contamination.
+- `src/ranksentry/certify/` builds simultaneous intervals, partial orders and gates.
+- `src/ranksentry/sim/` and `src/ranksentry/baselines.py` implement validation and comparators.
+- `src/ranksentry/pipeline.py` exposes `run_ranksentry`.
 
 The [MIT License](LICENSE) covers the implementation. Benchmark data obtained
 from external providers is subject to their terms.

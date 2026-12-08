@@ -30,7 +30,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from rankcert.certify.concentration import mean_bound
+from ranksentry.certify.concentration import mean_bound
 
 __all__ = ["ev_mean_exceeds", "ev_mean_below", "e_bh", "certified_gate",
            "certified_reject_gate", "paired_dominance_certificate",

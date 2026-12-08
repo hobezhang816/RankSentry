@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
-from rankcert.certify.intervals import CleanIntervals
+from ranksentry.certify.intervals import CleanIntervals
 
 __all__ = ["PartialOrderCert", "certify_partial_order"]
 

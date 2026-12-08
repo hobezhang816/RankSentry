@@ -25,9 +25,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from rankcert.audit.bounds import _fp_interval, _fp_upper
-from rankcert.certify.selection import certified_gate, certified_reject_gate
-from rankcert.data import loaders
+from ranksentry.audit.bounds import _fp_interval, _fp_upper
+from ranksentry.certify.selection import certified_gate, certified_reject_gate
+from ranksentry.data import loaders
 
 OUTDIR = "outputs"
 LABELS = Path(__file__).resolve().parents[2] / "human_audit" / "swe_random_sample_labels.csv"

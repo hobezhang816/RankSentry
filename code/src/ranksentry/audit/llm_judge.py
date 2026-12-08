@@ -4,7 +4,7 @@ Fetches a model's generated patch (from the public swe-bench-submissions S3
 bucket), pairs it with the issue text + gold patch (from the HF instance), and
 asks an open-weights coder model whether the candidate patch *semantically*
 resolves the issue (not merely passes the tests). The judgment Z in {0,1} feeds
-:func:`rankcert.audit.bounds.compute_weak_oracle_bounds`.
+:func:`ranksentry.audit.bounds.compute_weak_oracle_bounds`.
 
 No paid API: the judge is a local open-weights model served with vLLM. The judge
 itself is validated against published expert audits (PatchDiff/UTBoost/SWE-ABS)

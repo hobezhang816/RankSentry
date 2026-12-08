@@ -2,7 +2,7 @@
 
 run_power_planning.py fixes one operating point (theta=0.72, FP=0.18). Benchmark
 designers operate at other top-tier levels and audit qualities, so a small grid is
-swept, reporting per cell the smallest clean gap Delta that RankCert certifies as a
+swept, reporting per cell the smallest clean gap Delta that RankSentry certifies as a
 dominance at >=80% power. Deltas are capped at min(0.20, 1-theta) so theta+Delta<=1;
 cells where no Delta in range reaches 80% power are reported as ">cap" (unreached).
 
@@ -15,10 +15,10 @@ import os
 import numpy as np
 import pandas as pd
 
-from rankcert.audit.bounds import compute_weak_oracle_bounds
-from rankcert.certify.intervals import compute_clean_intervals
-from rankcert.certify.partial_order import certify_partial_order
-from rankcert.sim.semisim import SemiSimConfig, _audit, _generate
+from ranksentry.audit.bounds import compute_weak_oracle_bounds
+from ranksentry.certify.intervals import compute_clean_intervals
+from ranksentry.certify.partial_order import certify_partial_order
+from ranksentry.sim.semisim import SemiSimConfig, _audit, _generate
 
 OUTDIR = "outputs"
 os.makedirs(OUTDIR, exist_ok=True)

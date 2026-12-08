@@ -2,7 +2,7 @@
 
 Lite (81 agents, n=300) has NO expert audit -- the published SWE-ABS audit covers 0 of
 the Lite agents -- so the weak-oracle detected-FP debit and the deployment gate stay
-Verified-only. But every AUDIT-FREE part of RankCert
+Verified-only. But every AUDIT-FREE part of RankSentry
 replicates on Lite from real outcomes: the naive bias-blind bootstrap, finite-sample
 simultaneous intervals (eB+Bonferroni), a fixed-contamination sensitivity sweep, and the
 tightest valid (eB+maxT) configuration.
@@ -21,8 +21,8 @@ import os
 import numpy as np
 import pandas as pd
 
-from rankcert.data import loaders
-from rankcert.pipeline import naive_bootstrap_rank_ci, run_rankcert
+from ranksentry.data import loaders
+from ranksentry.pipeline import naive_bootstrap_rank_ci, run_ranksentry
 
 OUTDIR = "outputs"
 os.makedirs(OUTDIR, exist_ok=True)
@@ -61,15 +61,15 @@ def main():
 
     # finite-sample simultaneous (eB + Bonferroni), no audit, no contamination
     rows.append(_row("finite-sample simultaneous (c=0)",
-                     run_rankcert(lb, alpha=ALPHA, contam_mode="none")))
+                     run_ranksentry(lb, alpha=ALPHA, contam_mode="none")))
     # fixed-contamination sensitivity (NOT an audited debit -- a what-if sweep)
     for c in (0.05, 0.10, 0.20):
         rows.append(_row(f"+ contamination c={c:.2f} (sensitivity)",
-                         run_rankcert(lb, c=np.full((M, n), c), alpha=ALPHA,
+                         run_ranksentry(lb, c=np.full((M, n), c), alpha=ALPHA,
                                       contam_mode="subtract")))
-    # tightest valid configuration RankCert supports
+    # tightest valid configuration RankSentry supports
     rows.append(_row("tightest valid (eB+maxT, c=0)",
-                     run_rankcert(lb, alpha=ALPHA, contam_mode="none",
+                     run_ranksentry(lb, alpha=ALPHA, contam_mode="none",
                                   concentration="eb", simultaneity="maxt")))
 
     df = pd.DataFrame(rows)

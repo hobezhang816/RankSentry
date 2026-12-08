@@ -1,6 +1,6 @@
 """Real certified-leaderboard result on SWE-bench Verified and Lite.
 
-Shows: (1) naive bootstrap rank CIs vs RankCert finite-sample rank sets;
+Shows: (1) naive bootstrap rank CIs vs RankSentry finite-sample rank sets;
 (2) contamination sensitivity -- how the certified partial order shrinks as the
 inflation bound c grows (within Verified all instances are stale/pre-cutoff, so
 contamination is unidentified and a fixed c is swept).
@@ -18,8 +18,8 @@ import os
 import numpy as np
 import pandas as pd
 
-from rankcert.data import loaders
-from rankcert.pipeline import naive_bootstrap_rank_ci, run_rankcert
+from ranksentry.data import loaders
+from ranksentry.pipeline import naive_bootstrap_rank_ci, run_ranksentry
 
 OUTDIR = "outputs"
 os.makedirs(OUTDIR, exist_ok=True)
@@ -40,7 +40,7 @@ for bench in ("verified", "lite"):
     log(f"REAL SWE-bench {bench.capitalize()} leaderboard: M={M} agents x n={n} instances")
 
     boot = naive_bootstrap_rank_ci(lb, n_boot=2000, alpha=0.05)
-    res0 = run_rankcert(lb, alpha=0.05, concentration="eb", simultaneity="bonferroni",
+    res0 = run_ranksentry(lb, alpha=0.05, concentration="eb", simultaneity="bonferroni",
                         contam_mode="none")
     s0 = res0.summary()
     t = res0.cert.table.sort_values("point_rank")
@@ -49,13 +49,13 @@ for bench in ("verified", "lite"):
     summary_rows.append({
         "benchmark": f"SWE-bench {bench.capitalize()}", "M": M, "n": n,
         "boot_width": round(float(boot["boot_rank_width"].mean()), 1),
-        "rankcert_width": round(s0["mean_rank_width"], 1),
+        "ranksentry_width": round(s0["mean_rank_width"], 1),
         "top1_rankset": f"[{r1min},{r1max}]",
         "adj_cert_frac": round(s0["frac_adjacent_certified"], 4),
         "edge_density": round(s0["edge_density"], 3),
     })
     log(f"  naive bootstrap mean rank-width = {boot['boot_rank_width'].mean():.1f}")
-    log(f"  RankCert (c=0) mean rank-set width = {s0['mean_rank_width']:.1f} / {M}; "
+    log(f"  RankSentry (c=0) mean rank-set width = {s0['mean_rank_width']:.1f} / {M}; "
         f"raw-#1 rank set = [{r1min},{r1max}]")
     log(f"  adjacent-pair certifiable = {100*s0['frac_adjacent_certified']:.1f}%; "
         f"edge density = {s0['edge_density']:.3f} "
@@ -72,7 +72,7 @@ for bench in ("verified", "lite"):
         rows = []
         for cval in GRID:
             cmat = np.full((M, n), cval)
-            res = run_rankcert(lb, c=cmat, alpha=0.05, concentration="eb",
+            res = run_ranksentry(lb, c=cmat, alpha=0.05, concentration="eb",
                                simultaneity="bonferroni", contam_mode="subtract")
             s = res.summary(); s["c"] = cval
             rows.append(s)
@@ -91,7 +91,7 @@ log("=== real certified leaderboards ===")
 log(summary.to_string(index=False))
 
 with open(f"{OUTDIR}/swe_bench_rank_comparison.txt", "w") as fh:
-    fh.write("RankCert -- real certified leaderboards on SWE-bench Verified & Lite\n")
+    fh.write("RankSentry -- real certified leaderboards on SWE-bench Verified & Lite\n")
     fh.write("Source: swe-bench/experiments results (real per-instance Y); instance "
              "universe reconstructed from the experiments outcome files (no HuggingFace).\n")
     fh.write("alpha=0.05, empirical-Bernstein concentration, Bonferroni over 2M endpoints. "

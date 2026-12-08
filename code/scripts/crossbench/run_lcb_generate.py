@@ -2,9 +2,9 @@
 
 Run per-model so models can be parallelized across GPUs / run in background:
     CUDA_VISIBLE_DEVICES=3 python scripts/crossbench/run_lcb_generate.py <model_name>
-where <model_name> is a key in rankcert/data_store/lcb/model_roster.json.
+where <model_name> is a key in ranksentry/data_store/lcb/model_roster.json.
 
-Caches raw generations to rankcert/data_store/lcb/gen/<model_name>.parquet (qid, completion)
+Caches raw generations to ranksentry/data_store/lcb/gen/<model_name>.parquet (qid, completion)
 so execution/analysis are reproducible without re-running inference.
 """
 from __future__ import annotations
@@ -15,7 +15,7 @@ import sys
 
 import pandas as pd
 
-from rankcert.data.loaders import DATA_STORE
+from ranksentry.data.loaders import DATA_STORE
 
 os.environ.setdefault("HF_ENDPOINT", "https://huggingface.co")
 DS = DATA_STORE / "lcb"

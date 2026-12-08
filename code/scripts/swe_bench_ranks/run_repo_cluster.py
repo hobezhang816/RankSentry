@@ -1,6 +1,6 @@
 """Task-dependence (repo-cluster) sensitivity of the real finite-sample tie.
 
-RankCert's concentration intervals treat the n instances as independent. SWE-bench
+RankSentry's concentration intervals treat the n instances as independent. SWE-bench
 tasks are NOT independent: they cluster by repository (e.g. django/django alone is
 231/500 Verified tasks, 114/300 Lite).
 
@@ -11,7 +11,7 @@ the leaderboard ranking:
 both at the same n_boot and alpha. Positive within-repo correlation shrinks the
 effective sample size, so the cluster-robust rank sets should be at least as wide as
 the iid ones. If even the over-confident bootstrap baseline certifies ~0 adjacent
-pairs and a wide #1 set once repo clustering is respected, then RankCert's
+pairs and a wide #1 set once repo clustering is respected, then RankSentry's
 interval-based negative result is reinforced by dependence, not caused by ignoring it.
 
 Writes outputs/repo_cluster.csv.
@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import rankdata
 
-from rankcert.data import loaders
+from ranksentry.data import loaders
 
 OUTDIR = "outputs"
 os.makedirs(OUTDIR, exist_ok=True)

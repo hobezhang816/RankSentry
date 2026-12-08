@@ -4,17 +4,17 @@ SAME weak-oracle structure as SWE-bench.
 Here the "weak oracle" is the GPT-4-1106 judge: for each of 500 questions it decides
 whether model m's answer beats a fixed baseline (gpt-4-0314). Y_{m,q}=1 iff the judge
 calls a win (winner==model_b; ties/losses -> 0). The judge is incomplete in exactly the
-RankCert sense: it can be FOOLED into a "win" by a more verbose / stylish but not better
+RankSentry sense: it can be FOOLED into a "win" by a more verbose / stylish but not better
 answer (a one-sided false positive), and the prompts are public (contamination). So the
 raw win-rate over-credits judge-gaming models, and a certified leaderboard should debit
 the judge's detected false positives and abstain on distinctions it cannot support.
 
 This script builds the base board (35 models x 500 questions) and runs the audit-free
-RankCert picture vs the naive bootstrap. The weak-oracle AUDIT (re-judging with a
+RankSentry picture vs the naive bootstrap. The weak-oracle AUDIT (re-judging with a
 stronger panel on GPU) is run_arenahard_audit.py.
 
 Data: cornfieldrm/arena-hard_judgments_gpt4-turbo_position-averaged_debugged (HF),
-cached under $RANKCERT_DATA/arena. Writes outputs/arena_leaderboard.csv.
+cached under $RANKSENTRY_DATA/arena. Writes outputs/arena_leaderboard.csv.
 """
 from __future__ import annotations
 
@@ -23,9 +23,9 @@ import os
 import numpy as np
 import pandas as pd
 
-from rankcert.data.loaders import DATA_STORE
-from rankcert.data.schema import LeaderboardData
-from rankcert.pipeline import naive_bootstrap_rank_ci, run_rankcert
+from ranksentry.data.loaders import DATA_STORE
+from ranksentry.data.schema import LeaderboardData
+from ranksentry.pipeline import naive_bootstrap_rank_ci, run_ranksentry
 
 os.environ.setdefault("HF_ENDPOINT", "https://huggingface.co")
 DS = DATA_STORE / "arena"
@@ -74,18 +74,18 @@ def main():
     print(f"  win-rate range {raw.min():.3f}..{raw.max():.3f}; top: {lb.models[order[0]]} ({raw[order[0]]:.3f})")
 
     boot = naive_bootstrap_rank_ci(lb, n_boot=2000, alpha=ALPHA)
-    res = run_rankcert(lb, alpha=ALPHA, contam_mode="none")
+    res = run_ranksentry(lb, alpha=ALPHA, contam_mode="none")
     s = res.summary()
     t = res.cert.table.sort_values("point_rank").iloc[0]
     top1 = f"[{int(t['rank_min'])},{int(t['rank_max'])}]"
     row = {"benchmark": "Arena-Hard", "M": M, "n": n,
            "boot_rank_width": round(float(boot["boot_rank_width"].mean()), 1),
-           "rankcert_rank_width": round(s["mean_rank_width"], 1),
-           "rankcert_top1_set": top1,
+           "ranksentry_rank_width": round(s["mean_rank_width"], 1),
+           "ranksentry_top1_set": top1,
            "adj_cert_frac": round(s["frac_adjacent_certified"], 4),
            "edge_density": round(s["edge_density"], 3)}
     pd.DataFrame([row]).to_csv(f"{OUTDIR}/arena_leaderboard.csv", index=False)
-    print(f"  naive boot rank width {row['boot_rank_width']} vs RankCert {row['rankcert_rank_width']} "
+    print(f"  naive boot rank width {row['boot_rank_width']} vs RankSentry {row['ranksentry_rank_width']} "
           f"(#1 set {top1}); adjacent certifiable {row['adj_cert_frac']*100:.1f}%, edge density {row['edge_density']}")
     print(f"saved -> {OUTDIR}/arena_leaderboard.csv")
 

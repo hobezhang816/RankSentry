@@ -1,6 +1,6 @@
 """Simultaneous-coverage / multiple-testing machinery.
 
-RankCert's main theorem requires that the per-model clean intervals ``I_m`` hold
+RankSentry's main theorem requires that the per-model clean intervals ``I_m`` hold
 *simultaneously*: Pr(forall m: theta_m^clean in I_m) >= 1 - alpha. Each model
 contributes two one-sided events (lower endpoint L_m, upper endpoint U_m), so a
 family of ``2M`` one-sided events must be controlled.

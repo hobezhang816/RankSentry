@@ -13,7 +13,7 @@ with Clopper-Pearson upper bounds. The clean estimand is "win under the panel"
 (panel-clean); u^+/v^+ are disagreement-based DETECTED rates (lower bounds on the true
 rates only insofar as the panel is at least as reliable as the weak judge -- they are
 recorded as detected, like SWE-ABS, with a sensitivity scale swept). u^+ debits the floor and
-v^+ inflates the ceiling in RankCert (Eqs. 3-4), so the panel disagreement propagates
+v^+ inflates the ceiling in RankSentry (Eqs. 3-4), so the panel disagreement propagates
 into the certified board.
 
 Writes outputs/arena_audit.csv (per-model detected u^+/v^+ + CP bounds).
@@ -29,7 +29,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import beta
 
-from rankcert.data.loaders import DATA_STORE
+from ranksentry.data.loaders import DATA_STORE
 
 os.environ.setdefault("HF_ENDPOINT", "https://huggingface.co")
 DS = DATA_STORE

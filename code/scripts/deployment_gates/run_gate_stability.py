@@ -1,7 +1,7 @@
 """Resampling SENSITIVITY of the real SWE-bench Verified deployment gate.
 
 The real gate (outputs/fdr_gate_real.csv) reports a point result: at a tau=0.50 clean bar
-RankCert e-BH certifies 26 of 29 audited agents; at tau=0.60 exactly one survives. The
+RankSentry e-BH certifies 26 of 29 audited agents; at tau=0.60 exactly one survives. The
 betting e-value is order-sensitive and the audit FP counts are estimated, so the result
 is stressed four ways (resampling SENSITIVITY, not a new guarantee):
 
@@ -28,9 +28,9 @@ import os
 import numpy as np
 import pandas as pd
 
-from rankcert.audit.bounds import weak_oracle_u_from_audit_counts
-from rankcert.certify.selection import _lower_contrib, certified_gate, e_bh, ev_mean_exceeds
-from rankcert.data import loaders
+from ranksentry.audit.bounds import weak_oracle_u_from_audit_counts
+from ranksentry.certify.selection import _lower_contrib, certified_gate, e_bh, ev_mean_exceeds
+from ranksentry.data import loaders
 
 OUTDIR = "outputs"
 os.makedirs(OUTDIR, exist_ok=True)

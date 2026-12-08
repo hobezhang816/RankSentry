@@ -23,11 +23,11 @@ Writes outputs/paired_contrast.csv.
 import os
 import numpy as np
 import pandas as pd
-from rankcert.data import loaders
-from rankcert.audit.bounds import weak_oracle_u_from_audit_counts
-from rankcert.certify.concentration import clopper_pearson_interval
-from rankcert.certify.selection import paired_dominance_certificate
-from rankcert.pipeline import run_rankcert
+from ranksentry.data import loaders
+from ranksentry.audit.bounds import weak_oracle_u_from_audit_counts
+from ranksentry.certify.concentration import clopper_pearson_interval
+from ranksentry.certify.selection import paired_dominance_certificate
+from ranksentry.pipeline import run_ranksentry
 
 os.makedirs("outputs", exist_ok=True)
 ALPHA = float(os.environ.get("RC_ALPHA", 0.05))
@@ -72,11 +72,11 @@ def _counts(m):
 u_plus = {m: clopper_pearson_interval(*_counts(m), delta_aud, side="upper").hi for m in B_agents}
 u_minus = {m: clopper_pearson_interval(*_counts(m), delta_aud, side="lower").lo for m in A_agents}
 
-# MARGINAL baseline: RankCert's global L/U partial order at the same audit input, to
+# MARGINAL baseline: RankSentry's global L/U partial order at the same audit input, to
 # report the marginal L_B > U_A comparison.
 u_mat = weak_oracle_u_from_audit_counts(sub, abs_df, delta=ALPHA / 2.0,
                                         bound="clopper_pearson")
-res = run_rankcert(sub, u=u_mat, alpha=ALPHA, contam_mode="none")
+res = run_ranksentry(sub, u=u_mat, alpha=ALPHA, contam_mode="none")
 L, U = res.intervals.L, res.intervals.U
 
 rows = []

@@ -2,7 +2,7 @@
 
 The SWE-ABS adversarial audit detects a LOWER bound on the true semantic
 false-positive rate among passing patches (an adversarial audit finds some, not all,
-wrong patches). RankCert debits the *detected* FP, so the true clean scores are at
+wrong patches). RankSentry debits the *detected* FP, so the true clean scores are at
 or below the certified floor; the no-go conclusion can only STRENGTHEN if the true FP
 exceeds the detected FP. The detected FP is inflated by a scale factor
 s in {1.0, 1.25, 1.5, 2.0} (s>1 = assume the audit missed a fraction of errors) and the
@@ -25,10 +25,10 @@ import os
 import numpy as np
 import pandas as pd
 
-from rankcert.audit.bounds import weak_oracle_u_from_audit_counts
-from rankcert.certify.selection import certified_gate
-from rankcert.data import loaders
-from rankcert.pipeline import run_rankcert
+from ranksentry.audit.bounds import weak_oracle_u_from_audit_counts
+from ranksentry.certify.selection import certified_gate
+from ranksentry.data import loaders
+from ranksentry.pipeline import run_ranksentry
 
 OUTDIR = "outputs"
 os.makedirs(OUTDIR, exist_ok=True)
@@ -49,7 +49,7 @@ def main():
     for tau in TAUS:
         g = certified_gate(sub, tau, alpha=0.10, contam_mode="none")
         naive[tau] = int(g.selected.sum())
-    base_edges = run_rankcert(sub, alpha=0.05, contam_mode="none").summary()["edge_density"]
+    base_edges = run_ranksentry(sub, alpha=0.05, contam_mode="none").summary()["edge_density"]
     rows.append({"setting": "naive (raw, no debit)", "scale": 0.0,
                  **{f"gate_tau_{t:.2f}": naive[t] for t in TAUS},
                  "edge_density": round(base_edges, 3)})
@@ -61,8 +61,8 @@ def main():
         for tau in TAUS:
             g = certified_gate(sub, tau, alpha=0.10, u=u, contam_mode="none")
             gates[tau] = int(g.selected.sum())
-        ed = run_rankcert(sub, u=u, alpha=0.05, contam_mode="none").summary()["edge_density"]
-        rows.append({"setting": f"RankCert debit x{s:g}", "scale": s,
+        ed = run_ranksentry(sub, u=u, alpha=0.05, contam_mode="none").summary()["edge_density"]
+        rows.append({"setting": f"RankSentry debit x{s:g}", "scale": s,
                      **{f"gate_tau_{t:.2f}": gates[t] for t in TAUS},
                      "edge_density": round(ed, 3)})
 

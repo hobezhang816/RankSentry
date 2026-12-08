@@ -1,6 +1,6 @@
 """Fetch + cache real SWE-bench-family data with no HuggingFace dependency.
 
-Everything RankCert's real-data experiments need is public on GitHub:
+Everything RankSentry's real-data experiments need is public on GitHub:
 
 * per-instance outcomes ``Y_{m,i}`` from ``swe-bench/experiments``
   (``evaluation/<split>/<sub>/results/results.json`` for verified/lite;
@@ -8,18 +8,18 @@ Everything RankCert's real-data experiments need is public on GitHub:
 * the SWE-ABS expert adversarial audit (``OpenAgentEval/SWE-ABS``).
 
 This script downloads only those small JSON files (a few MB total) via raw
-GitHub URLs (Python standard library only) and caches them under ``$RANKCERT_DATA``
-(default: ``./rankcert/data_store`` relative to the working directory).
+GitHub URLs (Python standard library only) and caches them under ``$RANKSENTRY_DATA``
+(default: ``./ranksentry/data_store`` relative to the working directory).
 
 By default this fetches the snapshot matching the paper's Verified board and Lite
-board dimensions. Set ``RANKCERT_EXP_REV`` to fetch a different revision and use a
-separate ``RANKCERT_DATA`` cache. The instance universe is reconstructed from
+board dimensions. Set ``RANKSENTRY_EXP_REV`` to fetch a different revision and use a
+separate ``RANKSENTRY_DATA`` cache. The instance universe is reconstructed from
 the outcome files, with repository names parsed from the instance IDs.
 
 Usage::
 
     python scripts/fetch_data.py                    # run from code/ after `pip install -e .`
-    RANKCERT_EXP_REV=<sha> python scripts/fetch_data.py
+    RANKSENTRY_EXP_REV=<sha> python scripts/fetch_data.py
     python scripts/fetch_data.py verified lite      # build + summarize
 """
 
@@ -36,7 +36,7 @@ from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError
 from urllib.parse import quote
 
-DATA_STORE = Path(os.environ.get("RANKCERT_DATA", str(Path.cwd() / "rankcert" / "data_store")))
+DATA_STORE = Path(os.environ.get("RANKSENTRY_DATA", str(Path.cwd() / "ranksentry" / "data_store")))
 EXP_STORE = DATA_STORE / "experiments_lite"
 DEFAULT_REV = "7b0ed87e23b20f4250b17d4f69ef7fa008f1cca0"
 SWE_ABS_REV = "d5336305efce0064854311cce86f71a46a1fc12b"
@@ -46,7 +46,7 @@ SPLITS = ("verified", "lite", "bash-only")
 
 
 def _get(url: str, accept: str | None = None, timeout: int = 25) -> bytes:
-    headers = {"User-Agent": "rankcert-fetch"}
+    headers = {"User-Agent": "ranksentry-fetch"}
     if accept:
         headers["Accept"] = accept
     with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=timeout) as resp:
@@ -108,14 +108,14 @@ def fetch_experiments(revision: str) -> dict[str, list[str]]:
     EXP_STORE.mkdir(parents=True, exist_ok=True)
     if not provenance.exists() and (EXP_STORE / "evaluation").exists():
         raise RuntimeError(f"Existing outcomes under {EXP_STORE} have no revision record. "
-                           "Set RANKCERT_DATA to a fresh directory for this fetch.")
+                           "Set RANKSENTRY_DATA to a fresh directory for this fetch.")
     try:
         with provenance.open("x") as fh:
             fh.write(revision + "\n")
     except FileExistsError:
         if provenance.read_text().strip() != revision:
             raise RuntimeError(f"The outcomes under {EXP_STORE} belong to a different revision. "
-                               "Set RANKCERT_DATA to a separate directory for this fetch.")
+                               "Set RANKSENTRY_DATA to a separate directory for this fetch.")
 
     print(f"[fetch] SWE-bench experiments revision: {revision}")
     manifest: dict[str, list[str]] = {}
@@ -147,11 +147,11 @@ def fetch_swe_abs() -> Path:
 
 def main(benchmarks=("verified", "lite")) -> None:
     print(f"[fetch] data store: {DATA_STORE}")
-    fetch_experiments(_resolve_revision(os.environ.get("RANKCERT_EXP_REV", DEFAULT_REV)))
+    fetch_experiments(_resolve_revision(os.environ.get("RANKSENTRY_EXP_REV", DEFAULT_REV)))
     fetch_swe_abs()
 
     # Build + summarize the offline leaderboards (no HuggingFace).
-    from rankcert.data.offline import build_leaderboard_offline
+    from ranksentry.data.offline import build_leaderboard_offline
 
     import pandas as pd
     for bench in benchmarks:

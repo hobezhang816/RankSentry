@@ -9,7 +9,7 @@ the same trials and measured against the known clean scores theta^clean:
   * mean_cert_edges -- average number of certified dominance edges (power proxy).
 
 Methods: naive percentile-bootstrap rank CI, Mogstad simultaneous CI, Rank-Intervals
-(FWER), PPI-Ranking (judge-debiased), and RankCert (clean estimand, both biases).
+(FWER), PPI-Ranking (judge-debiased), and RankSentry (clean estimand, both biases).
 
 Writes outputs/baseline_bakeoff.csv.
 """
@@ -20,14 +20,14 @@ import os
 import numpy as np
 import pandas as pd
 
-from rankcert.audit.bounds import compute_weak_oracle_bounds
-from rankcert.baselines import (mogstad_partial_order, ppi_ranking_partial_order,
+from ranksentry.audit.bounds import compute_weak_oracle_bounds
+from ranksentry.baselines import (mogstad_partial_order, ppi_ranking_partial_order,
                                 rank_intervals_partial_order)
-from rankcert.certify.intervals import compute_clean_intervals
-from rankcert.certify.partial_order import PartialOrderCert, certify_partial_order
-from rankcert.contamination.strata_assign import assign_contamination_strata
-from rankcert.pipeline import naive_bootstrap_rank_ci
-from rankcert.sim.semisim import SemiSimConfig, _audit, _generate
+from ranksentry.certify.intervals import compute_clean_intervals
+from ranksentry.certify.partial_order import PartialOrderCert, certify_partial_order
+from ranksentry.contamination.strata_assign import assign_contamination_strata
+from ranksentry.pipeline import naive_bootstrap_rank_ci
+from ranksentry.sim.semisim import SemiSimConfig, _audit, _generate
 
 OUTDIR = "outputs"
 os.makedirs(OUTDIR, exist_ok=True)
@@ -59,7 +59,7 @@ def _naive_cert(data, alpha: float) -> PartialOrderCert:
                             reference=pd.Series(raw, index=data.models), table=pd.DataFrame())
 
 
-def _rankcert_cert(data, Z, cfg) -> PartialOrderCert:
+def _ranksentry_cert(data, Z, cfg) -> PartialOrderCert:
     rng = np.random.default_rng(cfg.extra.get("seed", 0))
     audit_df, ast = _audit(data, Z, cfg.audit_budget, cfg.audit_by, rng,
                            miss=getattr(cfg, "audit_miss", 0.0))
@@ -94,7 +94,7 @@ def trial(cfg, seed):
         "mogstad":         mogstad_partial_order(data, cfg.alpha, n_boot=500, seed=seed),
         "rank_intervals":  rank_intervals_partial_order(data, cfg.alpha),
         "ppi_ranking":     ppi_ranking_partial_order(data, audit_df, cfg.alpha),
-        "rankcert":        _rankcert_cert(data, Z, cfg2),
+        "ranksentry":        _ranksentry_cert(data, Z, cfg2),
     }
     for name, cert in methods.items():
         cov, fd, ne = _metrics(cert, theta, rc)
@@ -116,7 +116,7 @@ def run_regime(cfg, n_trials, n_jobs, seed0):
 
 
 TARGETS = {"naive_bootstrap": "raw", "mogstad": "raw", "rank_intervals": "raw",
-           "ppi_ranking": "judge-debiased", "rankcert": "clean"}
+           "ppi_ranking": "judge-debiased", "ranksentry": "clean"}
 
 def main():
     common = dict(M=12, n=1200, theta_lo=0.15, theta_hi=0.85, audit_budget=500,

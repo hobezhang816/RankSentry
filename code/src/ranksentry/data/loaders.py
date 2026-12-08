@@ -24,7 +24,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from rankcert.data.schema import LeaderboardData
+from ranksentry.data.schema import LeaderboardData
 
 __all__ = [
     "HF_DATASETS",
@@ -38,17 +38,17 @@ __all__ = [
 ]
 
 def _default_data_store() -> Path:
-    """Default cache location: ``$RANKCERT_DATA`` if set, else ``<root>/rankcert/data_store``
-    where <root> is the nearest ancestor holding a ``rankcert/pyvenv.cfg``."""
-    env = os.environ.get("RANKCERT_DATA")
+    """Default cache location: ``$RANKSENTRY_DATA`` if set, else ``<root>/ranksentry/data_store``
+    where <root> is the nearest ancestor holding a ``ranksentry/pyvenv.cfg``."""
+    env = os.environ.get("RANKSENTRY_DATA")
     if env:
         return Path(env)
-    # walk up from this file looking for a sibling rankcert/pyvenv.cfg
+    # walk up from this file looking for a sibling ranksentry/pyvenv.cfg
     here = Path(__file__).resolve()
     for parent in here.parents:
-        if (parent / "rankcert" / "pyvenv.cfg").exists():
-            return parent / "rankcert" / "data_store"
-    return Path.cwd() / "rankcert" / "data_store"
+        if (parent / "ranksentry" / "pyvenv.cfg").exists():
+            return parent / "ranksentry" / "data_store"
+    return Path.cwd() / "ranksentry" / "data_store"
 
 
 DATA_STORE = _default_data_store()
@@ -123,14 +123,14 @@ def load_instances(benchmark: str, cache: bool = True) -> pd.DataFrame:
         from datasets import load_dataset
     except Exception:
         # no `datasets` lib -> read the dataset parquet from the HF mirror directly
-        from rankcert.data.offline import load_instances_parquet
+        from ranksentry.data.offline import load_instances_parquet
         return load_instances_parquet(benchmark)
 
     hf_id, split = HF_DATASETS[benchmark]
     try:
         ds = load_dataset(hf_id, split=split)
     except Exception:
-        from rankcert.data.offline import load_instances_parquet
+        from ranksentry.data.offline import load_instances_parquet
         return load_instances_parquet(benchmark)
     rows = []
     for ex in ds:
@@ -249,7 +249,7 @@ def build_leaderboard(
     instance metadata. The snapshot loader reconstructs the instance universe
     and repo metadata from the cached outcome files.
     """
-    from rankcert.data.offline import available_offline, build_leaderboard_offline
+    from ranksentry.data.offline import available_offline, build_leaderboard_offline
 
     if allow_offline and exp_path is None and available_offline(benchmark):
         return build_leaderboard_offline(benchmark, submissions=submissions,

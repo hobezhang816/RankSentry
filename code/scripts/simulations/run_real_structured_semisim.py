@@ -28,7 +28,7 @@ Construction (population = the 29 SWE-ABS-audited Verified agents):
      identification the method assumes, made explicit.)
   4. The clean target is FRESH-cell semantic skill: theta_clean_m = mean_{i fresh} Z[m,i],
      known EXACTLY. The audit reveals Z (correctness); only the fresh-only debit removes
-     the contamination inflation, so a method that debits only the audit (PPI / RankCert
+     the contamination inflation, so a method that debits only the audit (PPI / RankSentry
      without the fresh split) must over-credit under contamination.
 
 Each trial column-bootstraps the 500 instances (preserving the real joint structure),
@@ -36,7 +36,7 @@ audits a stratified sample of passing cells (revealing Z), and every method is s
 against theta_clean. Two regimes separate the two channels:
   * "weak-oracle"          -- FP channel only (PPI-Ranking should be competitive).
   * "weak-oracle+contam"   -- FP + contamination (PPI, which models only the judge,
-                              must under-cover; RankCert's fresh-only debit holds).
+                              must under-cover; RankSentry's fresh-only debit holds).
 
 CPU-only. Output: outputs/real_structured_semisim.csv
 """
@@ -47,16 +47,16 @@ import os
 import numpy as np
 import pandas as pd
 
-from rankcert.audit.bounds import compute_weak_oracle_bounds
-from rankcert.baselines import (mogstad_partial_order, ppi_ranking_partial_order,
+from ranksentry.audit.bounds import compute_weak_oracle_bounds
+from ranksentry.baselines import (mogstad_partial_order, ppi_ranking_partial_order,
                                 rank_intervals_partial_order)
-from rankcert.certify.intervals import compute_clean_intervals
-from rankcert.certify.partial_order import PartialOrderCert, certify_partial_order
-from rankcert.certify.selection import certified_gate
-from rankcert.data import loaders
-from rankcert.data.schema import LeaderboardData
-from rankcert.data.strata import assign_strata
-from rankcert.pipeline import naive_bootstrap_rank_ci
+from ranksentry.certify.intervals import compute_clean_intervals
+from ranksentry.certify.partial_order import PartialOrderCert, certify_partial_order
+from ranksentry.certify.selection import certified_gate
+from ranksentry.data import loaders
+from ranksentry.data.schema import LeaderboardData
+from ranksentry.data.strata import assign_strata
+from ranksentry.pipeline import naive_bootstrap_rank_ci
 
 OUTDIR = "outputs"
 os.makedirs(OUTDIR, exist_ok=True)
@@ -175,7 +175,7 @@ def _naive_cert(data):
                             pd.DataFrame())
 
 
-def _rankcert_cert(data, audit_df, fresh_mask, contam_on):
+def _ranksentry_cert(data, audit_df, fresh_mask, contam_on):
     wb = compute_weak_oracle_bounds(data, audit_df, assign_strata(data, by=["model"]),
                                     method="stratum", bound="clopper_pearson",
                                     delta=ALPHA / 2, min_audit=3)
@@ -213,7 +213,7 @@ def trial(pop, contam_on, seed):
         "mogstad":         mogstad_partial_order(data, ALPHA, n_boot=400, seed=seed),
         "rank_intervals":  rank_intervals_partial_order(data, ALPHA),
         "ppi_ranking":     ppi_ranking_partial_order(data, audit_df, ALPHA),
-        "rankcert":        _rankcert_cert(data, audit_df, fresh_mask, contam_on),
+        "ranksentry":        _ranksentry_cert(data, audit_df, fresh_mask, contam_on),
     }
     out = {name: _metrics(cert, theta_clean, rc) for name, cert in certs.items()}
 
@@ -227,7 +227,7 @@ def trial(pop, contam_on, seed):
         truly_above = theta_clean > tau
         sels = {
             "naive_gate":  certified_gate(data, tau, alpha=GATE_ALPHA, contam_mode="none").selected,
-            "rankcert_gate": certified_gate(
+            "ranksentry_gate": certified_gate(
                 data, tau, alpha=GATE_ALPHA, u=wb.u,
                 fresh_mask=fresh_mask if contam_on else None,
                 contam_mode="fresh_only" if contam_on else "none").selected,
@@ -256,8 +256,8 @@ def run_regime(pop, contam_on, n_trials, n_jobs, seed0):
 
 
 TARGETS = {"naive_bootstrap": "raw", "mogstad": "raw", "rank_intervals": "raw",
-           "ppi_ranking": "judge-debiased", "rankcert": "clean",
-           "naive_gate": "raw-gate", "rankcert_gate": "clean-gate"}
+           "ppi_ranking": "judge-debiased", "ranksentry": "clean",
+           "naive_gate": "raw-gate", "ranksentry_gate": "clean-gate"}
 
 
 def main():

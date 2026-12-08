@@ -5,7 +5,7 @@ the task the prompt asked. That is a weak-oracle false positive. Here a strong j
 (Qwen2.5-72B-Instruct) reads each prompt + the weak-PASSED response and decides whether the
 response GENUINELY completes the underlying task (not just satisfies the format). The
 detected-FP fraction per model -> u^+ (Clopper-Pearson upper, familywise delta=0.05/M),
-which debits the RankCert floor in run_ifeval_certify.py.
+which debits the RankSentry floor in run_ifeval_certify.py.
 
 Run (single GPU, GPU extras installed):
   CUDA_VISIBLE_DEVICES=0 python scripts/crossbench/run_ifeval_audit.py
@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import beta
 
-from rankcert.data.loaders import DATA_STORE
+from ranksentry.data.loaders import DATA_STORE
 
 DS = DATA_STORE / "ifeval"
 GEN = DS / "gen"

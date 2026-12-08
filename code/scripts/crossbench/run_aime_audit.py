@@ -1,7 +1,7 @@
 """REAL reasoning-validity audit for the AIME board (open-weights 72B judge).
 
 The weak oracle on AIME is Y = (final integer answer matches gold). This admits two
-false-positive modes RankCert targets: (1) right-answer-wrong-reasoning (a flawed or
+false-positive modes RankSentry targets: (1) right-answer-wrong-reasoning (a flawed or
 hand-wavy derivation that lands on the correct integer), and (2) memorized answers (the
 model recalls the answer without a valid derivation -- a contamination signature). The
 numeric-match oracle scores both as Y=1.
@@ -10,7 +10,7 @@ This script audits a stratified sample of each model's *passing* cells (correct=
 local Qwen2.5-72B-Instruct-AWQ judge that reads the model's chain-of-thought and decides
 whether the DERIVATION is mathematically valid and actually yields the answer (not merely
 quotes it). The detected-FP fraction -> per-model u^+ (Clopper-Pearson upper, familywise
-delta = 0.05/M) which debits the RankCert floor in run_aime_contamination.py.
+delta = 0.05/M) which debits the RankSentry floor in run_aime_contamination.py.
 
 Run (single GPU, GPU extras installed)::
 
@@ -28,7 +28,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import beta
 
-from rankcert.data.loaders import DATA_STORE
+from ranksentry.data.loaders import DATA_STORE
 
 DS = DATA_STORE / "reasoning"
 GEN = DS / "gen"

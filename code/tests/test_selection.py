@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from rankcert.certify.selection import certified_gate, e_bh, ev_mean_exceeds
-from rankcert.data.schema import LeaderboardData
+from ranksentry.certify.selection import certified_gate, e_bh, ev_mean_exceeds
+from ranksentry.data.schema import LeaderboardData
 
 
 def test_evalue_is_valid_under_null():

@@ -14,9 +14,9 @@ import os
 import numpy as np
 import pandas as pd
 
-from rankcert.audit.bounds import weak_oracle_u_from_audit_counts
-from rankcert.certify.selection import certified_gate
-from rankcert.data import loaders
+from ranksentry.audit.bounds import weak_oracle_u_from_audit_counts
+from ranksentry.certify.selection import certified_gate
+from ranksentry.data import loaders
 
 OUTDIR = "outputs"
 os.makedirs(OUTDIR, exist_ok=True)

@@ -5,7 +5,7 @@ weak-oracle-audit case.
 Weak oracle Y_{m,i} = official format verifier says model m followed all instructions of
 prompt i. u^+ (from run_ifeval_audit.py) = strong 72B judge's detected substance-FP among
 weak-passed cells. The comparison is:
-  - finite-sample RankCert board + FDR deployment gate (naive, audit-blind), vs
+  - finite-sample RankSentry board + FDR deployment gate (naive, audit-blind), vs
   - + audit u^+ (debited floor)  -> certified partial order + gate change.
 
 Writes outputs/ifeval_board.csv, outputs/ifeval_gate.csv, outputs/ifeval_scores.csv.
@@ -18,10 +18,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from rankcert.data.loaders import DATA_STORE
-from rankcert.certify.selection import certified_gate
-from rankcert.data.schema import LeaderboardData
-from rankcert.pipeline import run_rankcert
+from ranksentry.data.loaders import DATA_STORE
+from ranksentry.certify.selection import certified_gate
+from ranksentry.data.schema import LeaderboardData
+from ranksentry.pipeline import run_ranksentry
 
 DS = DATA_STORE / "ifeval"
 SCORED = DS / "scored"
@@ -51,8 +51,8 @@ def main():
         uvec = np.zeros(M)
     U = np.broadcast_to(uvec[:, None], (M, n)).copy()
 
-    sb = run_rankcert(lb, alpha=ALPHA, contam_mode="none").summary()
-    sc = run_rankcert(lb, u=U, alpha=ALPHA, contam_mode="none").summary()
+    sb = run_ranksentry(lb, alpha=ALPHA, contam_mode="none").summary()
+    sc = run_ranksentry(lb, u=U, alpha=ALPHA, contam_mode="none").summary()
     pd.DataFrame([
         {"config": "finite-sample only", "edge_density": round(sb["edge_density"], 3),
          "adj_cert_frac": round(sb["frac_adjacent_certified"], 4), "mean_rank_width": round(sb["mean_rank_width"], 1)},
@@ -66,7 +66,7 @@ def main():
         gn = certified_gate(lb, tau, alpha=0.10, contam_mode="none")
         gr = certified_gate(lb, tau, alpha=0.10, u=U, contam_mode="none")
         rows.append({"tau": tau, "naive_certified": int(gn.selected.sum()),
-                     "rankcert_certified": int(gr.selected.sum()),
+                     "ranksentry_certified": int(gr.selected.sum()),
                      "removed_by_audit": int(gn.selected.sum() - gr.selected.sum())})
     gate = pd.DataFrame(rows)
     gate.to_csv(f"{OUTDIR}/ifeval_gate.csv", index=False)

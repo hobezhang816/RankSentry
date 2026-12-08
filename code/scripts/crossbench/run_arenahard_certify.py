@@ -1,4 +1,4 @@
-"""Certified Arena-Hard board: apply the weak-judge audit (u^+, v^+) to RankCert.
+"""Certified Arena-Hard board: apply the weak-judge audit (u^+, v^+) to RankSentry.
 
 Combines the base Arena-Hard board with the panel audit (outputs/arena_audit.csv):
   u^+ = CP-upper detected FP among weak wins  -> debits the floor (Eq.3)
@@ -21,8 +21,8 @@ from scipy.stats import beta
 
 from run_arenahard import build_arena_leaderboard
 
-from rankcert.certify.selection import certified_gate
-from rankcert.pipeline import run_rankcert
+from ranksentry.certify.selection import certified_gate
+from ranksentry.pipeline import run_ranksentry
 
 
 def _cp_upper(k, n, delta):
@@ -57,8 +57,8 @@ def main():
     UL = np.zeros((M, n))
     V = np.broadcast_to(v_plus[:, None], (M, n)).copy()
 
-    base = run_rankcert(lb, alpha=ALPHA, contam_mode="none")
-    cert = run_rankcert(lb, u=U, u_lower=UL, v=V, alpha=ALPHA, contam_mode="none")
+    base = run_ranksentry(lb, alpha=ALPHA, contam_mode="none")
+    cert = run_ranksentry(lb, u=U, u_lower=UL, v=V, alpha=ALPHA, contam_mode="none")
     sb, sc = base.summary(), cert.summary()
 
     def top1(res):
@@ -71,7 +71,7 @@ def main():
         gn = certified_gate(lb, tau, alpha=0.10, contam_mode="none")
         gr = certified_gate(lb, tau, alpha=0.10, u=U, contam_mode="none")
         rows.append({"tau": tau, "naive_certified": int(gn.selected.sum()),
-                     "rankcert_certified": int(gr.selected.sum())})
+                     "ranksentry_certified": int(gr.selected.sum())})
     gate = pd.DataFrame(rows)
 
     summary = pd.DataFrame([

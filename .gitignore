@@ -14,7 +14,7 @@ htmlcov/
 
 # Downloaded data, verifier checkout and generated experiment artifacts
 data_store/
-/code/rankcert/ifeval_lib/
+/code/ranksentry/ifeval_lib/
 /code/outputs/
 /code/figures/fig_*.png
 /code/human_audit/*
@@ -45,3 +45,7 @@ paper/
 /code/scripts/crossbench/launch_lcb_generate_all.sh
 /code/scripts/crossbench/run_llama_judge.py
 /code/.rc_scratch/
+
+# Local document outputs, signed forms, build environments and rename backups
+/output/
+/tmp/

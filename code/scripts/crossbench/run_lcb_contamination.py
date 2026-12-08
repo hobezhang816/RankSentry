@@ -21,11 +21,11 @@ effect WITHIN problem (difficulty controlled exactly) and WITHIN model (skill co
              * EXPLICIT ABSTAIN -- a model with n_stale==0 OR n_fresh==0 has no fresh-vs-stale
                identification (identified=False); it is ABSTAINED from the certified board,
                NOT given c_plus=0 (which would falsely treat it as contamination-free).
-  Then RankCert on the real board (restricted to identified models) with vs without c_m^+.
+  Then RankSentry on the real board (restricted to identified models) with vs without c_m^+.
 
   EVIDENCE vs VALIDITY-BEARING DEBIT (do not conflate):
     * the PRIMARY FE stale coefficient is the contamination EVIDENCE (difficulty/skill-adjusted);
-    * the per-model c_m^+ is the cluster-bootstrap Bonferroni upper bound SUPPLIED to RankCert
+    * the per-model c_m^+ is the cluster-bootstrap Bonferroni upper bound SUPPLIED to RankSentry
       as the validity-bearing debit.
 
 Writes outputs/lcb_contamination.csv, outputs/lcb_fe.csv, outputs/lcb_board.csv.
@@ -39,9 +39,9 @@ import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
 
-from rankcert.data.loaders import DATA_STORE
-from rankcert.data.schema import LeaderboardData
-from rankcert.pipeline import run_rankcert
+from ranksentry.data.loaders import DATA_STORE
+from ranksentry.data.schema import LeaderboardData
+from ranksentry.pipeline import run_ranksentry
 
 DS = DATA_STORE / "lcb"
 OUTDIR = "outputs"
@@ -174,7 +174,7 @@ def main():
           f"{loo['stale_coef'].max():+.4f}] (all positive: {bool((loo['stale_coef']>0).all())})")
 
     # ---- SECONDARY: per-model c_m^+ = FORMAL FAMILYWISE upper bound -------------------
-    # The debit is the VALIDITY-BEARING quantity supplied to RankCert, so it must be a
+    # The debit is the VALIDITY-BEARING quantity supplied to RankSentry, so it must be a
     # simultaneous one-sided upper bound, not a plain CI. Three precise changes:
     #   (1) PROBLEM-CLUSTER bootstrap  -- resample whole problems (qids), B>=2000, fixed seed.
     #   (2) BONFERRONI over M_eff models -- each identified model's bound at level delta/M_eff,
@@ -227,13 +227,13 @@ def main():
           f"{abstained if abstained else 'none'}")
     print("[EVIDENCE vs DEBIT] FE stale coefficient = contamination EVIDENCE "
           "(difficulty/skill-adjusted); per-model c_m^+ = the cluster-bootstrap Bonferroni "
-          "upper bound SUPPLIED to RankCert as the validity-bearing debit.")
+          "upper bound SUPPLIED to RankSentry as the validity-bearing debit.")
     print(f"\nPRIMARY two-way FE stale coef = {coef:+.4f} (95% CI [{lo:+.4f},{hi:+.4f}], p={pv:.3f}); "
           f"placebo = {np.mean(placebo):+.4f}")
     print(f"(buffer={BUFFER_DAYS}d; a positive stale coef that vanishes under placebo is "
           f"contamination, difficulty+skill controlled)")
 
-    # ---- RankCert board with vs without the conservative contamination debit ----
+    # ---- RankSentry board with vs without the conservative contamination debit ----
     qids = list(probs.index)
     qidx = {q: j for j, q in enumerate(qids)}
     Y = np.full((len(models), len(qids)), np.nan)
@@ -246,7 +246,7 @@ def main():
                        "benchmark": "livecodebench"})
     lb = LeaderboardData(models, qk, Yk, instance_meta=im,
                          model_meta=pd.DataFrame({"model": models}), name="lcb")
-    base = run_rankcert(lb, alpha=0.05, contam_mode="none").summary()
+    base = run_ranksentry(lb, alpha=0.05, contam_mode="none").summary()
     # The certified contamination-adjusted decision is restricted to IDENTIFIED models:
     # an abstained (unidentified) model has no bounded c_m^+, so it is EXCLUDED from the
     # certified board rather than silently debited by 0 (which would falsely admit it).
@@ -258,7 +258,7 @@ def main():
     for i, m in enumerate(id_models):
         cutoff = pd.Timestamp(roster[m]["cutoff"] + "-01").to_datetime64()
         C[i, dates <= cutoff] = c_plus[m]
-    deb = run_rankcert(lb_id, c=C, alpha=0.05, contam_mode="subtract").summary()
+    deb = run_ranksentry(lb_id, c=C, alpha=0.05, contam_mode="subtract").summary()
     n_abst = len(models) - len(id_models)
     pd.DataFrame([
         {"config": "finite-sample only", "edge_density": round(base["edge_density"], 3),
@@ -269,7 +269,7 @@ def main():
          "n_models": len(id_models), "n_identified": M_eff, "n_abstained": n_abst},
         # EVIDENCE vs validity-bearing DEBIT, recorded alongside the board:
         {"config": ("note: FE stale coef = contamination EVIDENCE (difficulty/skill-adjusted); "
-                    "per-model c^+ = cluster-bootstrap Bonferroni upper bound SUPPLIED to RankCert "
+                    "per-model c^+ = cluster-bootstrap Bonferroni upper bound SUPPLIED to RankSentry "
                     "as the validity-bearing debit"),
          "edge_density": np.nan, "adj_cert_frac": np.nan, "mean_rank_width": np.nan,
          "n_models": len(models), "n_identified": M_eff, "n_abstained": n_abst},

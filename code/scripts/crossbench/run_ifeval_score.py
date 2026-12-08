@@ -13,11 +13,11 @@ import sys
 
 import pandas as pd
 
-from rankcert.data.loaders import DATA_STORE
+from ranksentry.data.loaders import DATA_STORE
 
-# Google's verifier package must live at rankcert/ifeval_lib/instruction_following_eval/
+# Google's verifier package must live at ranksentry/ifeval_lib/instruction_following_eval/
 # (a checkout of google-research/instruction_following_eval, keeping its package name).
-sys.path.insert(0, "rankcert/ifeval_lib")
+sys.path.insert(0, "ranksentry/ifeval_lib")
 import nltk  # noqa: E402
 for _pk in ("punkt", "punkt_tab"):
     try:

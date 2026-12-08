@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from rankcert.sim.semisim import SemiSimConfig, run_semisim, run_trial, summarize
+from ranksentry.sim.semisim import SemiSimConfig, run_semisim, run_trial, summarize
 
 
 def test_single_trial_runs():

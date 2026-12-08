@@ -6,9 +6,9 @@ how long the issue has been public --- a direct, difficulty-controlled signal of
 training-set memorization / contamination. Older GitHub issues have had more exposure
 to the scrapes that build code-model training data; if resolution rises with issue age
 at constant test difficulty, the public score is inflated by contamination, which is
-exactly the bias RankCert's contamination module bounds.
+exactly the bias RankSentry's contamination module bounds.
 
-Data (cached under $RANKCERT_DATA/rebench, fetched from the HF mirror):
+Data (cached under $RANKSENTRY_DATA/rebench, fetched from the HF mirror):
   - qwen3coder_resolved.parquet : per-instance resolve rate over the trajectories
     (column-projected read of nebius/SWE-rebench-openhands-trajectories).
   - filtered.parquet            : SWE-rebench task metadata (created_at, gold patch,
@@ -26,7 +26,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
 
-DS = Path(os.environ.get("RANKCERT_DATA", str(Path.cwd() / "rankcert" / "data_store"))) / "rebench"
+DS = Path(os.environ.get("RANKSENTRY_DATA", str(Path.cwd() / "ranksentry" / "data_store"))) / "rebench"
 MIRROR = os.environ.get("HF_ENDPOINT", "https://huggingface.co")
 OUT = "outputs/contamination_real_rebench.csv"
 

@@ -8,7 +8,7 @@ Generative model (per model m, instance i):
     Y_{m,i}          = Bernoulli(1 - fn_true)        if Z = 1     (correct usually passes)
                      = Bernoulli(fp_true_{stratum})  if Z = 0     (weak oracle: wrong sometimes passes)
 
-The estimand is the *uncontaminated* semantic rate theta_clean_m. RankCert sees
+The estimand is the *uncontaminated* semantic rate theta_clean_m. RankSentry sees
 only Y (inflated by contamination on leaked cells and by weak-oracle false
 positives), audits a stratified sample of passing patches (revealing Z), and must
 return intervals [L_m, U_m] that cover theta_clean_m simultaneously, plus a
@@ -23,13 +23,13 @@ from typing import Optional
 import numpy as np
 import pandas as pd
 
-from rankcert.audit.bounds import compute_weak_oracle_bounds
-from rankcert.certify.intervals import compute_clean_intervals
-from rankcert.certify.partial_order import certify_partial_order
-from rankcert.contamination.bounds import compute_contamination_bounds
-from rankcert.data.schema import LeaderboardData
-from rankcert.data.strata import assign_strata
-from rankcert.sim.metrics import evaluate_trial
+from ranksentry.audit.bounds import compute_weak_oracle_bounds
+from ranksentry.certify.intervals import compute_clean_intervals
+from ranksentry.certify.partial_order import certify_partial_order
+from ranksentry.contamination.bounds import compute_contamination_bounds
+from ranksentry.data.schema import LeaderboardData
+from ranksentry.data.strata import assign_strata
+from ranksentry.sim.metrics import evaluate_trial
 
 __all__ = ["SemiSimConfig", "run_trial", "run_semisim", "summarize"]
 
@@ -50,14 +50,14 @@ class SemiSimConfig:
     fp_slope: float = 0.6           # how much weaker agents inflate FP (if fp_hetero)
     fp_skill_corr: str = "neg"      # FP-vs-skill structure when fp_hetero:
                                     #   "neg"  weaker agents inflate FP more (default,
-                                    #          the structure RankCert is motivated by)
+                                    #          the structure RankSentry is motivated by)
                                     #   "pos"  STRONGER agents inflate FP more (reverse)
                                     #   "none" FP heterogeneity independent of skill
                                     # "pos"/"none" are misspecification stress tests:
-                                    # RankCert must stay valid without assuming "neg".
+                                    # RankSentry must stay valid without assuming "neg".
     contaminate_fresh: float = 0.0  # extra inflation injected on FRESH cells too.
                                     # >0 VIOLATES A2 (fresh-only assumption); used to
-                                    # show RankCert under-covers when its bound fails.
+                                    # show RankSentry under-covers when its bound fails.
     audit_miss: float = 0.0         # prob an incomplete audit misses a true FP
                                     # (reports z=1 for a Z=0 patch). >0 VIOLATES A1
                                     # (measured FP becomes a lower bound on true FP).
@@ -78,7 +78,7 @@ class SemiSimConfig:
     concentration: str = "eb"
     simultaneity: str = "bonferroni"
     topk: int = 3
-    v_true: float = 0.0             # false-negative correction used by RankCert (ablation)
+    v_true: float = 0.0             # false-negative correction used by RankSentry (ablation)
     agent_dependence: float = 0.0   # rho: fraction of instances drawn against a SHARED
                                     # uniform across agents -> strong positive cross-agent
                                     # dependence that PRESERVES each marginal Pr(Z=1).
@@ -101,7 +101,7 @@ def _generate(cfg: SemiSimConfig, rng):
         c_true = np.full(M, cfg.c_true, dtype=float)
     # weak-oracle FP rate per agent. Default ("neg"): anti-correlated with skill, as
     # observed in real audits (weaker agents pass more via weak tests). The "pos" and
-    # "none" variants are misspecification stress tests -- RankCert's validity rests
+    # "none" variants are misspecification stress tests -- RankSentry's validity rests
     # on the audit bound covering whatever FP structure is present, NOT on this shape.
     if cfg.fp_hetero:
         if cfg.fp_skill_corr == "pos":
@@ -125,7 +125,7 @@ def _generate(cfg: SemiSimConfig, rng):
     inflation = c_true[:, None] * is_static[None, :]
     if cfg.contaminate_fresh > 0.0:
         # A2 violation: fresh cells are ALSO contaminated, so the fresh-only floor
-        # over-credits and RankCert's lower bound is no longer valid.
+        # over-credits and RankSentry's lower bound is no longer valid.
         inflation = inflation + cfg.contaminate_fresh * (~is_static)[None, :]
     p_correct = np.clip(theta[:, None] + inflation, 0.0, 1.0)
     if cfg.agent_dependence <= 0.0:
@@ -211,7 +211,7 @@ def _audit(data, Z, b, by, rng, miss: float = 0.0):
 
 
 def run_trial(cfg: SemiSimConfig, seed: int) -> dict:
-    from rankcert.contamination.strata_assign import assign_contamination_strata
+    from ranksentry.contamination.strata_assign import assign_contamination_strata
 
     rng = np.random.default_rng(seed)
     data, theta, Z = _generate(cfg, rng)

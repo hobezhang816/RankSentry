@@ -11,7 +11,7 @@ follow-rate and the detected-FP audit, never the certified board): select pairs 
   - A has the HIGHER raw follow rate but B is the cleaner model (lower detected FP), and
   - debiting (raw*(1-FP_point)) POINT-REVERSES the order (B's debiased > A's debiased).
 These are the pairs where ceiling deflation can bite. All such pairs are taken,
-Bonferroni-corrected over the family, and tested for whether RankCert certifies B > A
+Bonferroni-corrected over the family, and tested for whether RankSentry certifies B > A
 (clean dominance) using the per-model CP u^+ debit.
 
 CPU-only; reads locally generated IFEval scores and audit bounds.
@@ -24,9 +24,9 @@ import os
 import numpy as np
 import pandas as pd
 
-from rankcert.data.loaders import DATA_STORE
-from rankcert.data.schema import LeaderboardData
-from rankcert.pipeline import run_rankcert
+from ranksentry.data.loaders import DATA_STORE
+from ranksentry.data.schema import LeaderboardData
+from ranksentry.pipeline import run_ranksentry
 
 DS = DATA_STORE / "ifeval"
 SCORED = DS / "scored"
@@ -78,7 +78,7 @@ def main():
         print(f"\nNo point-reversal pair exists under the pre-registration rule on IFEval "
               f"(8 models, full per-cell audit). The substance-FP debit NARROWS {nnar} of "
               f"{len(df)} adjacent raw gaps (one to an exact tie: Phi-3.5 vs Mistral-7B, "
-              f"debiased gap 0.000) but flips none. RankCert therefore certifies no clean "
+              f"debiased gap 0.000) but flips none. RankSentry therefore certifies no clean "
               f"reversal here -- abstention, as on SWE-bench, now on a pre-registered "
               f"non-code family.")
         print("saved -> outputs/procurement_reversal.csv")
@@ -95,7 +95,7 @@ def main():
         uvec = np.array([uplus[a], uplus[b]])
         U = np.broadcast_to(uvec[:, None], (2, len(keys))).copy()
         # certify at the family-corrected level
-        res = run_rankcert(sub, u=U, alpha=delta_pair, contam_mode="none")
+        res = run_ranksentry(sub, u=U, alpha=delta_pair, contam_mode="none")
         L, Uu = res.intervals.L, res.intervals.U
         # B (index 1) certifiably dominates A (index 0)?  L_B > U_A
         certified = bool(L[1] > Uu[0])
@@ -111,7 +111,7 @@ def main():
     pd.set_option("display.width", 220)
     print(df.to_string(index=False))
     print(f"\nPoint-reversals (pre-registered): {m_fam}; "
-          f"RankCert-CERTIFIED reversals (L_B > U_A, Bonferroni alpha/{m_fam}): {n_cert}")
+          f"RankSentry-CERTIFIED reversals (L_B > U_A, Bonferroni alpha/{m_fam}): {n_cert}")
     if n_cert == 0:
         print("=> No certified reversal at this audit budget (n=541, full per-cell audit): "
               "the debit point-reverses but the clean intervals still overlap -- abstention, "

@@ -29,9 +29,9 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from rankcert.certify import concentration as conc
-from rankcert.certify import multiple_testing as mt
-from rankcert.data.schema import LeaderboardData
+from ranksentry.certify import concentration as conc
+from ranksentry.certify import multiple_testing as mt
+from ranksentry.data.schema import LeaderboardData
 
 __all__ = ["CleanIntervals", "compute_clean_intervals"]
 

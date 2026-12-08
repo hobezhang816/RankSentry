@@ -2,13 +2,13 @@
 
 (A) Semi-sim: does the selection control the CLEAN-score FDR under bias? Naive
     e-BH on raw scores over-selects (it admits contaminated / FP-gaming agents
-    whose PUBLIC score clears tau but whose CLEAN score does not); RankCert e-BH on
+    whose PUBLIC score clears tau but whose CLEAN score does not); RankSentry e-BH on
     debiased contributions controls FDR.  -> outputs/fdr_gate_sim.csv
 
 (B) Real, reproducible no-go gate on SWE-bench Verified: the weak-oracle bound u
     comes from the published SWE-ABS expert audit (per-model false-positive counts,
     no GPU/API), so the gate is fully reproducible. Naive e-BH on raw scores admits
-    several agents as clearing a tau bar; once the audited FPs are debited, RankCert
+    several agents as clearing a tau bar; once the audited FPs are debited, RankSentry
     e-BH certifies far fewer (or none).  -> outputs/fdr_gate_real.csv
 
 If a real LLM-judge audit CSV (outputs/judge_audit_verified_relaxed.csv) is present
@@ -21,13 +21,13 @@ import os
 import numpy as np
 import pandas as pd
 
-from rankcert.audit.bounds import (compute_weak_oracle_bounds,
+from ranksentry.audit.bounds import (compute_weak_oracle_bounds,
                                     weak_oracle_u_from_audit_counts)
-from rankcert.certify.selection import certified_gate
-from rankcert.contamination.strata_assign import assign_contamination_strata
-from rankcert.data import loaders
-from rankcert.data.strata import assign_strata
-from rankcert.sim.semisim import SemiSimConfig, _audit, _generate
+from ranksentry.certify.selection import certified_gate
+from ranksentry.contamination.strata_assign import assign_contamination_strata
+from ranksentry.data import loaders
+from ranksentry.data.strata import assign_strata
+from ranksentry.sim.semisim import SemiSimConfig, _audit, _generate
 
 OUTDIR = "outputs"
 os.makedirs(OUTDIR, exist_ok=True)
@@ -51,7 +51,7 @@ def gate_trial(cfg, tau, seed):
     cst = assign_contamination_strata(data)
     gates = {
         "naive_raw": certified_gate(data, tau, alpha=cfg.alpha, contam_mode="none"),
-        "rankcert": certified_gate(data, tau, alpha=cfg.alpha, u=wb.u,
+        "ranksentry": certified_gate(data, tau, alpha=cfg.alpha, u=wb.u,
                                    fresh_mask=cst.fresh_mask, contam_mode="fresh_only"),
     }
     for name, g in gates.items():
@@ -84,7 +84,7 @@ def main():
     rows = []
     for name, cfg in regimes.items():
         df = run_sim(cfg, tau, N_TRIALS, N_JOBS)
-        for m in ["naive_raw", "rankcert"]:
+        for m in ["naive_raw", "ranksentry"]:
             rows.append({"regime": name, "method": m,
                          "clean_FDR": round(df[f"{m}_fdr"].mean(), 3),
                          "power": round(df[f"{m}_pow"].mean(), 3),
@@ -110,13 +110,13 @@ def main():
         for name, kw in dep_regimes.items():
             cfg = SemiSimConfig(**{**common, "alpha": alpha}, **kw)
             df = run_sim(cfg, 0.5, N_TRIALS, N_JOBS)
-            for m in ["naive_raw", "rankcert"]:
+            for m in ["naive_raw", "ranksentry"]:
                 drows.append({"regime": name, "alpha": alpha, "method": m,
                               "clean_FDR": round(df[f"{m}_fdr"].mean(), 3),
                               "power": round(df[f"{m}_pow"].mean(), 3),
                               "mean_selected": round(df[f"{m}_nsel"].mean(), 1)})
             log(f"  alpha={alpha} {name:26s} naive FDR={drows[-2]['clean_FDR']:.3f} "
-                f"RankCert FDR={drows[-1]['clean_FDR']:.3f} (target<= {alpha})")
+                f"RankSentry FDR={drows[-1]['clean_FDR']:.3f} (target<= {alpha})")
     pd.DataFrame(drows).to_csv(f"{OUTDIR}/fdr_gate_depalpha.csv", index=False)
     log(f"saved -> {OUTDIR}/fdr_gate_depalpha.csv")
 
@@ -137,9 +137,9 @@ def main():
         gr = certified_gate(sub, tau, alpha=0.10, u=u, contam_mode="none")
         nn, nr = int(gn.selected.sum()), int(gr.selected.sum())
         real_rows.append({"benchmark": "SWE-bench Verified", "tau": tau,
-                          "naive_certified": nn, "rankcert_certified": nr,
+                          "naive_certified": nn, "ranksentry_certified": nr,
                           "false_admit_removed": nn - nr})
-        log(f"  tau={tau}: naive e-BH selects {nn} agents; RankCert e-BH (FP-debiased) "
+        log(f"  tau={tau}: naive e-BH selects {nn} agents; RankSentry e-BH (FP-debiased) "
             f"selects {nr} (removes {nn-nr} FP-inflated admissions)")
     pd.DataFrame(real_rows).to_csv(f"{OUTDIR}/fdr_gate_real.csv", index=False)
 
@@ -157,7 +157,7 @@ def main():
         for tau in (0.4, 0.5):
             gn = certified_gate(subj, tau, alpha=0.1, contam_mode="none")
             gr = certified_gate(subj, tau, alpha=0.1, u=wb.u, contam_mode="none")
-            log(f"    tau={tau}: judge naive {int(gn.selected.sum())} -> RankCert {int(gr.selected.sum())}")
+            log(f"    tau={tau}: judge naive {int(gn.selected.sum())} -> RankSentry {int(gr.selected.sum())}")
 
     open(OUT, "w").write("\n".join(lines) + "\n")
     log(f"\nsaved -> {OUT}, fdr_gate_sim.csv, fdr_gate_real.csv")

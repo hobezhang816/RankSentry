@@ -4,7 +4,7 @@ The gate's e-value uses a truncated-Kelly betting fraction lambda. This sweep te
 whether its validity or selection depends on that choice; it does NOT: across a
 DATA-INDEPENDENT grid of betting strategies (conservative constant lambda, clipped Kelly =
 the library default, half-Kelly, and an order-robust permutation-averaged e-value), the
-RankCert gate keeps clean-FDR at/below alpha under adversarial bias while the naive gate
+RankSentry gate keeps clean-FDR at/below alpha under adversarial bias while the naive gate
 breaches it; only POWER (selected-set size) varies modestly with the strategy.
 
 All e-values remain valid by construction (lambda predictable + truncated), so the grid
@@ -19,10 +19,10 @@ import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
 
-from rankcert.audit.bounds import compute_weak_oracle_bounds
-from rankcert.certify.selection import e_bh
-from rankcert.contamination.strata_assign import assign_contamination_strata
-from rankcert.sim.semisim import SemiSimConfig, _audit, _generate
+from ranksentry.audit.bounds import compute_weak_oracle_bounds
+from ranksentry.certify.selection import e_bh
+from ranksentry.contamination.strata_assign import assign_contamination_strata
+from ranksentry.sim.semisim import SemiSimConfig, _audit, _generate
 
 OUTDIR = "outputs"
 os.makedirs(OUTDIR, exist_ok=True)
@@ -126,7 +126,7 @@ def main():
           f"tau={TAU}, alpha={ALPHA}):")
     print(out.to_string(index=False))
     rc = out[out["strategy"] != "naive"]
-    print(f"\nRankCert clean-FDR across ALL lambda strategies: "
+    print(f"\nRankSentry clean-FDR across ALL lambda strategies: "
           f"max={rc['clean_FDR'].max():.3f} (<= alpha={ALPHA}); "
           f"naive={out[out['strategy']=='naive']['clean_FDR'].iloc[0]:.3f}. "
           f"Validity is lambda-independent; only power (mean_selected) shifts.")

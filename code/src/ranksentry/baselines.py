@@ -1,8 +1,8 @@
 """Reference baselines for the leaderboard-certification bake-off.
 
 These are the prior-work comparators. Each one returns a
-:class:`~rankcert.certify.partial_order.PartialOrderCert` (dominance matrix + rank
-confidence sets) so it can be scored by the same trial metrics as RankCert.
+:class:`~ranksentry.certify.partial_order.PartialOrderCert` (dominance matrix + rank
+confidence sets) so it can be scored by the same trial metrics as RankSentry.
 
 * :func:`mogstad_partial_order` -- Mogstad--Romano--Shaikh--Wilhelm (ReStud 2024)
   simultaneous confidence sets for ranks: studentized pairwise score differences
@@ -19,7 +19,7 @@ confidence sets) so it can be scored by the same trial metrics as RankCert.
   *clean* estimand when contamination is present.
 
 The naive percentile-bootstrap rank CI baseline lives in
-:func:`rankcert.pipeline.naive_bootstrap_rank_ci`.
+:func:`ranksentry.pipeline.naive_bootstrap_rank_ci`.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from rankcert.certify.partial_order import PartialOrderCert
+from ranksentry.certify.partial_order import PartialOrderCert
 
 __all__ = [
     "mogstad_partial_order",

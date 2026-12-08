@@ -9,9 +9,9 @@ import numpy as np
 import pandas as pd
 from scipy.stats import kendalltau
 
-from rankcert.audit.bounds import weak_oracle_u_from_audit_counts
-from rankcert.data import loaders
-from rankcert.pipeline import run_rankcert
+from ranksentry.audit.bounds import weak_oracle_u_from_audit_counts
+from ranksentry.data import loaders
+from ranksentry.pipeline import run_ranksentry
 
 OUT = "outputs/swe_abs_rank_audit.txt"
 lines = []
@@ -41,18 +41,18 @@ log("=== baseline: raw leaderboard vs SWE-ABS POINT re-ranking ===")
 log(f"  Kendall-tau(raw, SWE-ABS) = {tau:.3f}")
 log(f"  SWE-ABS flips {n_flips}/{n_pairs} ({100*n_flips/n_pairs:.1f}%) of pairwise orderings vs raw\n")
 
-# RankCert: real weak-oracle u (CP-upper on SWE-ABS detected FP), finite-sample, alpha=0.05
+# RankSentry: real weak-oracle u (CP-upper on SWE-ABS detected FP), finite-sample, alpha=0.05
 u = weak_oracle_u_from_audit_counts(sub, abs_df, delta=0.05/2, bound="clopper_pearson", scale=1.0)
-res_u = run_rankcert(sub, u=u, alpha=0.05, contam_mode="none")
-res0 = run_rankcert(sub, alpha=0.05, contam_mode="none")  # no correction
+res_u = run_ranksentry(sub, u=u, alpha=0.05, contam_mode="none")
+res0 = run_ranksentry(sub, alpha=0.05, contam_mode="none")  # no correction
 s_u, s_0 = res_u.summary(), res0.summary()
-log("=== RankCert certified partial order ===")
+log("=== RankSentry certified partial order ===")
 log(f"  no correction      : certified edges {s_0['n_certified_edges']}/{n_pairs} "
     f"(density {s_0['edge_density']:.3f}), mean rank-set width {s_0['mean_rank_width']:.1f}")
 log(f"  + REAL weak-oracle : certified edges {s_u['n_certified_edges']}/{n_pairs} "
     f"(density {s_u['edge_density']:.3f}), mean rank-set width {s_u['mean_rank_width']:.1f}")
 
-# of SWE-ABS's flips, how many does RankCert actually certify (in EITHER order)?
+# of SWE-ABS's flips, how many does RankSentry actually certify (in EITHER order)?
 dom = res_u.cert.dominance
 mod_idx = {m: i for i, m in enumerate(sub.models)}
 certified_flips = 0
@@ -61,7 +61,7 @@ for a in range(len(audited)):
         ia, ib = mod_idx[audited[a]], mod_idx[audited[b]]
         if dom[ia, ib] or dom[ib, ia]:
             certified_flips += 1
-log(f"  of the {n_pairs} pairs, RankCert (real u) certifies {certified_flips} "
+log(f"  of the {n_pairs} pairs, RankSentry (real u) certifies {certified_flips} "
     f"({100*certified_flips/n_pairs:.1f}%); the other {n_pairs-certified_flips} are within "
     f"weak-oracle+finite-sample uncertainty (SWE-ABS's re-rankings there are unsupported)\n")
 
@@ -69,7 +69,7 @@ log(f"  of the {n_pairs} pairs, RankCert (real u) certifies {certified_flips} "
 log("=== partial-identification u-sensitivity (scale real FP rate) ===")
 for sc in (1.0, 1.5, 2.0):
     usc = weak_oracle_u_from_audit_counts(sub, abs_df, delta=0.05/2, scale=sc)
-    r = run_rankcert(sub, u=usc, alpha=0.05, contam_mode="none")
+    r = run_ranksentry(sub, u=usc, alpha=0.05, contam_mode="none")
     log(f"  scale={sc}: certified edges {r.summary()['n_certified_edges']}/{n_pairs} "
         f"(density {r.summary()['edge_density']:.3f})")
 

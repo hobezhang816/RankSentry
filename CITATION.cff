@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use RankCert, please cite the paper below."
-title: "RankCert"
+message: "If you use RankSentry, please cite the paper below."
+title: "RankSentry"
 type: software
 license: MIT
 repository-code: "https://github.com/hobezhang816/Rankcert"
@@ -21,7 +21,7 @@ authors:
   - {given-names: Siheng, family-names: Wang}
 preferred-citation:
   type: conference-paper
-  title: "RankCert: Certifying Close Comparisons in AI Leaderboards with FDR-Controlled Deployment Decisions"
+  title: "RankSentry: Certifying Close Comparisons in AI Leaderboards with FDR-Controlled Deployment Decisions"
   collection-title: "Proceedings of the AAAI Conference on Artificial Intelligence"
   year: 2027
   url: "https://arxiv.org/abs/2612.04061"

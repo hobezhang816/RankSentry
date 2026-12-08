@@ -1,7 +1,7 @@
 """LCB contamination bridge: reconcile the SIGNIFICANT global fixed-effects stale coefficient
 (+4.6pp) with the per-model debit used in the board (most per-model point gaps are ~0 or
 negative, board uses per-model upper-CI c^+). The global FE is the *evidence*
-contamination exists (within-problem, within-model); the RankCert debit is a
+contamination exists (within-problem, within-model); the RankSentry debit is a
 *conservative upper bound* applied per model. This script shows four
 debit constructions side by side on the SAME board:
   (1) no debit  (2) global-FE debit (uniform pp on every model's stale cells)
@@ -18,9 +18,9 @@ import os
 import numpy as np
 import pandas as pd
 
-from rankcert.data.loaders import DATA_STORE
-from rankcert.data.schema import LeaderboardData
-from rankcert.pipeline import run_rankcert
+from ranksentry.data.loaders import DATA_STORE
+from ranksentry.data.schema import LeaderboardData
+from ranksentry.pipeline import run_ranksentry
 
 DS = DATA_STORE / "lcb"
 OUTDIR = "outputs"
@@ -60,7 +60,7 @@ def main():
         for i, m in enumerate(models):
             C[i, stale_mask(m)] = debit_fn(m)
         mode = "none" if tag == "no debit" else "subtract"
-        s = run_rankcert(lb, c=(None if tag == "no debit" else C), alpha=0.05,
+        s = run_ranksentry(lb, c=(None if tag == "no debit" else C), alpha=0.05,
                          contam_mode=mode).summary()
         return {"debit": tag, "edge_density": round(s["edge_density"], 3),
                 "mean_rank_width": round(s["mean_rank_width"], 1)}
@@ -85,7 +85,7 @@ def main():
     C = np.zeros(Yk.shape)
     for i, m in enumerate(models):
         C[i, stale_mask_placebo(m)] = float(cont.loc[m, "c_plus"])
-    sp = run_rankcert(lb, c=C, alpha=0.05, contam_mode="subtract").summary()
+    sp = run_ranksentry(lb, c=C, alpha=0.05, contam_mode="subtract").summary()
     rows.append({"debit": "real c^+ on shuffled cutoffs (placebo)",
                  "edge_density": round(sp["edge_density"], 3),
                  "mean_rank_width": round(sp["mean_rank_width"], 1)})

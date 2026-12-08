@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from rankcert.data.offline import (available_offline, build_leaderboard_offline,
+from ranksentry.data.offline import (available_offline, build_leaderboard_offline,
                                     repo_from_instance_id)
 
 

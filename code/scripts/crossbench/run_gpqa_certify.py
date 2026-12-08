@@ -8,7 +8,7 @@ DIFFERENT random option permutation (RC_SHUFFLE_SEED=1, generated to gpqa_s1__*.
 and asking: among a model's primary-order CORRECT cells, what fraction FLIP to wrong when
 the same question's options are shuffled? That flip fraction is a conservative lower bound
 on non-robust (luck/position) correctness -> per-model detected FP -> u^+ (Clopper-Pearson
-upper, familywise delta = 0.05/M) which debits the RankCert floor.
+upper, familywise delta = 0.05/M) which debits the RankSentry floor.
 
 Writes outputs/gpqa_robustness.csv (per-model raw acc, shuffled acc, flip rate, u^+) and
 outputs/gpqa_board.csv (finite-sample vs + shuffle-audit u^+ certified board).
@@ -21,9 +21,9 @@ import numpy as np
 import pandas as pd
 from scipy.stats import beta
 
-from rankcert.data.loaders import DATA_STORE
-from rankcert.data.schema import LeaderboardData
-from rankcert.pipeline import run_rankcert
+from ranksentry.data.loaders import DATA_STORE
+from ranksentry.data.schema import LeaderboardData
+from ranksentry.pipeline import run_ranksentry
 
 DS = DATA_STORE / "reasoning"
 GEN = DS / "gen"
@@ -86,8 +86,8 @@ def main():
     n = len(qids)
     U = np.broadcast_to(uvec[:, None], (M, n)).copy()
 
-    sb = run_rankcert(lb, alpha=ALPHA, contam_mode="none").summary()
-    sc = run_rankcert(lb, u=U, alpha=ALPHA, contam_mode="none").summary()
+    sb = run_ranksentry(lb, alpha=ALPHA, contam_mode="none").summary()
+    sc = run_ranksentry(lb, u=U, alpha=ALPHA, contam_mode="none").summary()
     board = pd.DataFrame([
         {"config": "finite-sample only", "edge_density": round(sb["edge_density"], 3),
          "adj_cert_frac": round(sb["frac_adjacent_certified"], 4),

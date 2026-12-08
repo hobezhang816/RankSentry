@@ -25,7 +25,7 @@ import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
 
-DS = Path(os.environ.get("RANKCERT_DATA", str(Path.cwd() / "rankcert" / "data_store"))) / "rebench"
+DS = Path(os.environ.get("RANKSENTRY_DATA", str(Path.cwd() / "ranksentry" / "data_store"))) / "rebench"
 OUT = "outputs/contamination_controls.csv"
 
 

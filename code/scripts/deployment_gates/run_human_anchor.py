@@ -24,9 +24,9 @@ import numpy as np
 import pandas as pd
 from scipy.stats import beta
 
-from rankcert.certify.selection import certified_gate
-from rankcert.data.loaders import DATA_STORE
-from rankcert.data.schema import LeaderboardData
+from ranksentry.certify.selection import certified_gate
+from ranksentry.data.loaders import DATA_STORE
+from ranksentry.data.schema import LeaderboardData
 
 ROOT = Path(__file__).resolve().parents[2]
 HA = ROOT / "human_audit"

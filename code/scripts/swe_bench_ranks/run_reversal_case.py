@@ -11,9 +11,9 @@ deterministic, pre-specified selection rule is applied over the frozen 29-pair t
 and report that pair in full. The rule, not the conclusion, is fixed in advance; the
 full 29-pair CSV is the population it draws from.
 
-The worked example shows the RankCert decision pattern end to end: the raw leaderboard
+The worked example shows the RankSentry decision pattern end to end: the raw leaderboard
 ranks A above B; the expert-audit FP debit point-reverses them (debiased B > A); but the
-simultaneous clean intervals overlap (L_B <= U_A), so RankCert certifies NEITHER
+simultaneous clean intervals overlap (L_B <= U_A), so RankSentry certifies NEITHER
 direction and abstains -- the confident raw ordering is statistically unsupported once
 weak-oracle error is accounted for.
 
@@ -46,21 +46,21 @@ def main():
         "debiased_A": sel["debiased_A"], "debiased_B": sel["debiased_B"],
         "rev_margin": sel["rev_margin"],
         "point_reversal": bool(sel["point_reversal"]),
-        "rankcert_certified": bool(sel["rankcert_certified"]),
+        "ranksentry_certified": bool(sel["ranksentry_certified"]),
         "L_B": sel["L_B"], "U_A": sel["U_A"],
     }])
     out.to_csv(f"{OUTDIR}/reversal_case.csv", index=False)
 
     print(f"Pre-registered candidates: {len(df)};  point reversals: {int(df['point_reversal'].sum())}/"
-          f"{len(df)};  RankCert-certified: {int(df['rankcert_certified'].sum())}/{len(df)}.\n")
+          f"{len(df)};  RankSentry-certified: {int(df['ranksentry_certified'].sum())}/{len(df)}.\n")
     print("Selected worked example (deterministic rule):")
     print(f"  A (higher raw): {sel['A_higher_raw']}  raw={sel['raw_A']:.3f}  SWE-ABS FP={sel['sweabs_fp_A']:.3f}")
     print(f"  B (lower raw) : {sel['B_lower_raw']}  raw={sel['raw_B']:.3f}  SWE-ABS FP={sel['sweabs_fp_B']:.3f}")
     print(f"  raw board:  A > B by {sel['raw_gap']:+.3f}")
     print(f"  after audit debit:  debiased_A={sel['debiased_A']:.3f}  debiased_B={sel['debiased_B']:.3f}  "
           f"=> point order FLIPS to B > A by {sel['rev_margin']:+.3f}")
-    print(f"  RankCert clean intervals overlap: L_B={sel['L_B']:.3f} <= U_A={sel['U_A']:.3f} "
-          f"=> certified={bool(sel['rankcert_certified'])} (ABSTAIN)")
+    print(f"  RankSentry clean intervals overlap: L_B={sel['L_B']:.3f} <= U_A={sel['U_A']:.3f} "
+          f"=> certified={bool(sel['ranksentry_certified'])} (ABSTAIN)")
     print("\n=> A named adjacent comparison where the raw leaderboard is confident (A>B), the "
           "expert audit point-reverses it (B>A), and the certified verdict is abstention.")
     print(f"saved -> {OUTDIR}/reversal_case.csv")

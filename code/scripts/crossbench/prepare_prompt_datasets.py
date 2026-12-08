@@ -5,7 +5,7 @@ import argparse
 import pandas as pd
 from huggingface_hub import hf_hub_download
 
-from rankcert.data.loaders import DATA_STORE
+from ranksentry.data.loaders import DATA_STORE
 
 SOURCES = {
     "ifeval": ("google/IFEval", "966cd89545d6b6acfd7638bc708b98261ca58e84",

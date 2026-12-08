@@ -6,10 +6,10 @@ gold patch (from the HF dataset parquet via $HF_ENDPOINT -- no `datasets` lib), 
 Qwen2.5-Coder-32B-Instruct-AWQ on the GPUs. Writes per-(agent,instance) Z labels +
 per-model false-positive rates -> outputs/judge_audit_verified{,_relaxed}.csv.
 
-Run (rankcert_gpu env)::
+Run (ranksentry_gpu env)::
 
   RC_PROMPT=relaxed \
-    ./rankcert_gpu/bin/python scripts/judge_audit/run_judge_audit.py
+    ./ranksentry_gpu/bin/python scripts/judge_audit/run_judge_audit.py
 """
 import os
 from concurrent.futures import ThreadPoolExecutor
@@ -18,11 +18,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from rankcert.audit.llm_judge import (
+from ranksentry.audit.llm_judge import (
     JUDGE_SYSTEM, JUDGE_SYSTEM_RELAXED, LLMJudge, build_prompt, fetch_patch,
     fetch_patches_for,
 )
-from rankcert.data import loaders
+from ranksentry.data import loaders
 
 BENCH = "verified"
 SPLIT = "verified"

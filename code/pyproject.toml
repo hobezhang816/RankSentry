@@ -3,9 +3,9 @@ requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "rankcert"
+name = "ranksentry"
 version = "0.1.0"
-description = "RankCert: distribution-free confidence sets over the true uncontaminated coding-agent leaderboard ranking under bounded weak-oracle and contamination bias."
+description = "RankSentry: distribution-free confidence sets over the true uncontaminated coding-agent leaderboard ranking under bounded weak-oracle and contamination bias."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"

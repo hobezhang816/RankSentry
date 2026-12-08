@@ -5,7 +5,7 @@ subprocess-with-timeout + output comparison (no functional-call harness). Cached
 problem: id, contest_date, platform, difficulty, statement, starter_code, and the decoded
 public+private test cases. Private tests are stored zlib+base64+JSON in the HF dataset.
 
-Writes rankcert/data_store/lcb/problems_stdin.parquet.
+Writes ranksentry/data_store/lcb/problems_stdin.parquet.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ import zlib
 import pandas as pd
 from huggingface_hub import hf_hub_download
 
-from rankcert.data.loaders import DATA_STORE
+from ranksentry.data.loaders import DATA_STORE
 
 os.environ.setdefault("HF_ENDPOINT", "https://huggingface.co")
 DS = DATA_STORE / "lcb"

@@ -1,4 +1,4 @@
-"""Core data model for RankCert.
+"""Core data model for RankSentry.
 
 The central object is :class:`LeaderboardData`, which holds the instance-level
 benchmark-pass matrix ``Y[m, i] in {0, 1}`` together with per-instance metadata
@@ -6,7 +6,7 @@ benchmark-pass matrix ``Y[m, i] in {0, 1}`` together with per-instance metadata
 backend, release/cutoff dates) and, optionally, per-(model, instance) patch /
 audit features used by the weak-oracle and contamination modules.
 
-Notation (mirrors the RankCert spec):
+Notation (mirrors the RankSentry spec):
     Y_{m,i} in {0,1}   does model/agent m pass the official tests on instance i
     Z_{m,i} in {0,1}   latent semantic correctness (estimated only on audited i)
     theta_m^clean      uncontaminated semantic resolution rate (the estimand)
