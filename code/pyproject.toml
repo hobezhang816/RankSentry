@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "ranksentry"
 version = "0.1.0"
 description = "RankSentry: distribution-free confidence sets over the true uncontaminated coding-agent leaderboard ranking under bounded weak-oracle and contamination bias."
-readme = "README.md"
+readme = {text = "RankSentry computes simultaneous score intervals, rank sets and FDR-controlled deployment decisions. See the [project README](https://github.com/hobezhang816/RankSentry#readme) for installation, reproduction commands and API usage.", content-type = "text/markdown"}
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
