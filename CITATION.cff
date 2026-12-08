@@ -3,7 +3,7 @@ message: "If you use RankSentry, please cite the paper below."
 title: "RankSentry"
 type: software
 license: MIT
-repository-code: "https://github.com/hobezhang816/Rankcert"
+repository-code: "https://github.com/hobezhang816/RankSentry"
 identifiers:
   - type: other
     value: "arXiv:2612.04061"

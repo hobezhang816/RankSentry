@@ -65,7 +65,7 @@ returns an assumption-light **no-go**.
 ## Quick start
 
 ```bash
-git clone https://github.com/hobezhang816/Rankcert.git ranksentry
+git clone https://github.com/hobezhang816/RankSentry.git ranksentry
 cd ranksentry
 python -m pip install -e "code[dev]"
 cd code
