@@ -25,6 +25,7 @@ Jingyu Sun<sup>4</sup>, Chenhao Wei<sup>5</sup>, Lingyu Jiang<sup>6</sup>, Guang
 
 ## News
 
+- **2026-12** — RankSentry has been selected for an **oral presentation at AAAI 2027**!
 - **2026-12** — Our paper has been accepted to **AAAI 2027**! The preprint and code are available.
 
 ## Overview
