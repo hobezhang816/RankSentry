@@ -4,7 +4,7 @@
 
 ### Certifying Close Comparisons in AI Leaderboards with FDR-Controlled Deployment Decisions
 
-[![AAAI-27](https://img.shields.io/badge/AAAI-2027-1565C0.svg)](https://aaai.org/conference/aaai/aaai-27/)
+[![AAAI 2027 Oral](https://img.shields.io/badge/AAAI-2027%20Oral-1565C0.svg)](https://aaai.org/conference/aaai/aaai-27/)
 [![arXiv](https://img.shields.io/badge/arXiv-2612.04061-b31b1b.svg)](https://arxiv.org/abs/2612.04061)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/python-%E2%89%A53.10-blue.svg)
